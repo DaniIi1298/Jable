@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id=c></canvas><script type=module>
+// Hoja con las posturas de una mascota de Blender (sírvela con un servidor local)
+import {dibujar} from '../src/motor/rig.mjs'; import {pintor} from '../src/motor/malla.mjs'; import {esqueleto} from '../src/motor/esqueletos.mjs'; import {DE_SERIE} from '../src/mascotas/especies.mjs';
+const E=DE_SERIE.find(e=>e.id===(new URLSearchParams(location.search).get('id')??'cabrito')); // modelo.html?id=panda
+const K=esqueleto(E).clips; while(!pintor(E.malla)) await new Promise(r=>setTimeout(r,50));
+const A=K.ACCIONES,q=K.quieta,o={especie:E,mira:{y:26,z:34,punto:{y:26,z:34}}},L=[];
+for(let i=0;i<8;i++)L.push(['giro '+i*45,()=>q(1),i*Math.PI/4]);
+for(let i=0;i<6;i++)L.push(['paso '+i,()=>K.marcha(i/6,0,1),1.3]);L.push(['de frente',()=>K.marcha(.1,0,1),0],['de espaldas',()=>K.marcha(.4,0,1),2.8]);
+for(let i=0;i<6;i++)L.push(['galope '+i,()=>K.marcha(i/6,1,1),1.3]);L.push(['vuelo',()=>K.vuelo(.18,30),1.2],['vuelo',()=>K.vuelo(.05,30),-1.2]);
+L.push(['sentada',()=>K.sentada(1),.85],['sentada',()=>K.sentada(1),0],['dormida',()=>K.dormida(1),.85],['dormida',()=>K.dormida(1),-1.2],['carga',()=>K.carga(.5),.85],...[0,1.57,3.14].map(a=>['bola',()=>K.bola(a,0,E),1.2]));
+for(const [n,ts] of [['picotazo',[.1,.22]],['aletazo',[.35]],['salto',[.1,.4]],['canto',[.55]],['cortejo',[.2,.36]],['caida',[.5,2]],['despertar',[.2,.7]]])for(const t of ts)L.push([n+' '+t,()=>A[n].pose(t,q(1),o),.85]);
+L.push(['tira',()=>K.tirar(q(1),{y:20,z:20},100,1,E),1.1]);
+const e=+(new URLSearchParams(location.search).get('e')??1.7),W=100*e,H=100*e,col=8;c.width=W*col;c.height=Math.ceil(L.length/col)*H;const x=c.getContext('2d');x.fillStyle='#8fa9a6';x.fillRect(0,0,c.width,c.height);
+const con=new URLSearchParams(location.search).get('contorno');
+L.forEach(([n,f,y],i)=>{const p=f();p.raiz.yaw+=y;x.save();x.beginPath();x.rect((i%col)*W,Math.floor(i/col)*H,W,H);x.clip();x.setTransform(e,0,0,e,(i%col+.5)*W,(Math.floor(i/col)+.82)*H);dibujar(x,p,{especie:E,contorno:con?'#'+con:null});x.restore();x.fillStyle='#123';x.font='12px sans-serif';x.fillText(n,(i%col)*W+5,Math.floor(i/col)*H+14)});document.title='ok';
+</script>

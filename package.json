@@ -1,0 +1,89 @@
+{
+  "name": "jable",
+  "productName": "Jable",
+  "version": "1.0.0",
+  "description": "Una mascota de escritorio para Windows que sigue al ratón: hubara canaria, panda, cabrito, panda rojo, shiba inu o T-rex",
+  "main": "src/main/main.js",
+  "author": "DaniIi1298",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "medir": "electron . --medir",
+    "dist": "electron-builder --win",
+    "sonidos": "node herramientas/bajar-sonidos.mjs"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.jable.app",
+    "productName": "Jable",
+    "files": [
+      "src/**/*",
+      "!**/node_modules/uiohook-napi/prebuilds/{darwin,linux}*/**",
+      "!**/node_modules/uiohook-napi/{libuiohook,src}/**",
+      "build/icon.png",
+      "package.json",
+      "CREDITOS-SONIDOS.md"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "npmRebuild": false,
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Jable-portable-${version}.exe"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "copyright": "Copyright © 2026 DaniIi1298",
+    "nsis": {
+      "artifactName": "Jable-instalador-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Jable",
+      "installerLanguages": [
+        "es_ES",
+        "en_US"
+      ],
+      "language": "3082",
+      "include": "build/installer.nsh"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DaniIi1298/Jable.git"
+  }
+}

@@ -1,0 +1,21 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
+import { Controlador } from '../src/motor/controlador.mjs'; import { validarMascota, DE_SERIE, HUBARA } from '../src/mascotas/especies.mjs';
+const { limpiar } = createRequire(import.meta.url)('../src/main/ajustes.js');
+const L = { x: 0, y: 0, w: 1920, h: 1040 }, D = 1 / 60;
+const nuevo = () => { const ev = []; const c = new Controlador({ permitidos: { iniciativa: false }, alEvento: (e) => ev.push(e) }); c.limites = L; c.mover(900, 500); c.ev = ev; return c; };
+const corre = (c, s, f) => { let d; const vistos = new Set(); for (let i = 0; i < s / D; i++) { f?.(i * D); d = c.paso(D); vistos.add(d.estado); assert.ok(Number.isFinite(d.x + d.y)); for (const g in d.pose) for (const k in d.pose[g]) assert.ok(Number.isFinite(d.pose[g][k]), g + k); } return { ...d, vistos }; };
+const sacude = (c, s, amp, hz) => corre(c, s, (t) => c.mover(900 + amp * Math.sin(t * hz * 6.283), 500));
+
+test('llega al puntero y el pico queda a su lado', () => { const c = nuevo(); corre(c, 0.5); c.mover(1200, 640); const r = corre(c, 3); assert.ok(r.vistos.has('pasea') || r.vistos.has('corre')); assert.ok(Math.hypot(r.x - c.destino().x, r.y - c.destino().y) < 15); });
+test('vuela si está lejos y aterriza', () => { const c = nuevo(); corre(c, 0.5); c.mover(100, 200); const r = corre(c, 4); assert.ok(r.vistos.has('vuelo')); assert.equal(c.altura, 0); assert.equal(r.estado, 'quieta'); });
+test('se sienta, se duerme y despierta', () => { const c = nuevo(); let r = corre(c, 14); assert.ok(r.vistos.has('sentada')); assert.equal(r.estado, 'dormida'); c.mover(915, 510); r = corre(c, 0.2); assert.equal(r.estado, 'despertar'); });
+test('clics', () => { const c = nuevo(); corre(c, 0.5); for (const n of [1, 2, 3]) { c.pulsar(n); c.soltar(n); corre(c, 1); } assert.deepEqual(c.ev, ['picotazo', 'aletazo', 'salto']); });
+test('un gesto desactivado no hace nada', () => { const c = nuevo(); c.permitidos = { clic: false }; c.pulsar(1); assert.deepEqual(c.ev, []); });
+test('sacudida fuerte: caída; suave: cortejo', () => { const a = nuevo(); assert.ok(sacude(a, 1.2, 200, 4).vistos.has('caida')); assert.ok(!a.ev.includes('cortejo')); const b = nuevo(); assert.ok(sacude(b, 1.8, 40, 2.4).vistos.has('cortejo')); assert.ok(!b.ev.includes('caida')); });
+test('mover el ratón en círculos lentos no cuenta como sacudida', () => { const c = nuevo(); corre(c, 6, (t) => c.mover(900 + 150 * Math.sin(t * 4), 500 + 150 * Math.cos(t * 4))); assert.ok(!c.ev.includes('cortejo') && !c.ev.includes('caida')); });
+test('arrastrar agarra y soltar libera, sin sacudida', () => { const c = nuevo(); c.pulsar(1); sacude(c, 1.5, 200, 4); assert.ok(c.agarra); assert.ok(!c.ev.includes('caida')); c.soltar(1); assert.ok(!c.agarra); });
+test('rueda: rueda y vuelve en pie', () => { const c = nuevo(); c.rueda(1); let r = corre(c, 0.2); assert.equal(r.estado, 'bola'); r = corre(c, 1); assert.equal(r.estado, 'quieta'); });
+test('no se sale de la pantalla en las esquinas', () => { const c = nuevo(); for (const [x, y] of [[2, 2], [1918, 1078], [1918, 2], [2, 1078]]) { c.mover(x, y); const r = corre(c, 5); assert.ok(r.x > 15 && r.x < 1905 && r.y > 55 && r.y <= 1040, `${x},${y} -> ${r.x},${r.y}`); } });
+test('mascotas: rechaza datos malos', () => { assert.throws(() => validarMascota({}), /formato/); assert.throws(() => validarMascota({ formato: 1, id: '../x', nombre: 'a' }), /id/); assert.throws(() => validarMascota({ formato: 1, id: 'xx', nombre: 'a', colores: { lomo: 'red' } }), /lomo/); assert.equal(validarMascota({ formato: 1, id: 'xx', nombre: 'a' }).colores.ojo, HUBARA.colores.ojo); });
+test('ajustes: descarta lo desconocido o fuera de rango', () => assert.deepEqual(limpiar({ tamano: 9, sonido: true, x: 1, puntero: 'z' }), { sonido: true }));
+test('con el puntero sobre la barra de tareas baja hasta el borde de la pantalla', () => { const c = nuevo(); c.limites = { x: 0, y: 0, w: 1920, h: 1080 }; c.mover(900, 1065); const r = corre(c, 4); assert.ok(r.y > 1070 && r.y <= 1080, String(r.y)); });

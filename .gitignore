@@ -1,0 +1,7 @@
+node_modules/
+dist/
+sonidos-originales/
+Claude outputs/
+_to_delete/
+__pycache__/
+*.blend1

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent"><canvas id=c width=512 height=512></canvas><script type=module>
+// Icono de la app: guárdalo como build/icon.png (sírvelo con un servidor local)
+import {dibujar} from '../src/motor/rig.mjs'; import {pintor} from '../src/motor/malla.mjs'; import * as K from '../src/motor/clips.mjs'; import {HUBARA as E} from '../src/mascotas/especies.mjs';
+while(!pintor(E.malla)) await new Promise(r=>setTimeout(r,50));
+const x=c.getContext('2d');x.beginPath();x.roundRect(12,12,488,488,112);x.clip();
+const g=x.createLinearGradient(0,12,0,500);g.addColorStop(0,'#e8743a');g.addColorStop(1,'#c24f1d');x.fillStyle=g;x.fillRect(0,0,512,512);
+x.fillStyle='#f3d79b';x.beginPath();x.moveTo(0,430);x.bezierCurveTo(140,350,300,350,512,420);x.lineTo(512,512);x.lineTo(0,512);x.fill();
+const p=K.quieta(2.35);p.raiz.yaw=.95;p.cabeza.yaw=-.32;p.cabeza.roll=0;p.sombra.n=0;p.ojo.abre=1;p.cresta.alza=.55;
+x.translate(-40,1190);x.scale(18.5,18.5);dibujar(x,p,{especie:E,contorno:'#fffaf0',grosor:1.1});document.title='ok';
+</script>

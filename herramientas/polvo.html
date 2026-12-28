@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id=c></canvas><script type=module>
+// Tira de fotogramas de un derrape: polvo.html?id=shiba
+import {dibujar} from '../src/motor/rig.mjs'; import {pintor} from '../src/motor/malla.mjs'; import {Controlador} from '../src/motor/controlador.mjs'; import {Polvo,dibujarPolvo} from '../src/motor/polvo.mjs'; import {DE_SERIE} from '../src/mascotas/especies.mjs';
+const Q=new URLSearchParams(location.search),E=DE_SERIE.find(e=>e.id===(Q.get('id')??'shiba')); while(!pintor(E.malla)) await new Promise(r=>setTimeout(r,50));
+const ctl=new Controlador({especie:E}),po=new Polvo(); ctl.limites={x:0,y:0,w:1920,h:1080}; ctl.mover(300,500);
+const W=350,H=170,col=4,F=[],dt=1/60; let mx=300; c.width=W*col;c.height=H*6;const x=c.getContext('2d');x.fillStyle='#8fa9a6';x.fillRect(0,0,c.width,c.height);let n=0;
+for(let i=0;i<150;i++){const t=i*dt; if(t<.95)mx=300+t*560; else mx=Math.max(330,832-(t-.95)*1900); ctl.mover(mx,500); const d=ctl.paso(dt); po.paso(dt,d,E,1);
+ if(t>+(Q.get('t')??.9)&&i%3===0&&n<24){const X=(n%col)*W,Y=Math.floor(n/col)*H;x.save();x.beginPath();x.rect(X,Y,W-4,H-4);x.clip();x.setTransform(1.35,0,0,1.35,X+W/2-d.x*1.35,Y+120-554*1.35+(Q.get('dy')??0)*1);dibujarPolvo(x,po.lista);x.translate(d.x,d.y);dibujar(x,d.pose,{especie:E,contorno:null});x.restore();x.fillStyle='#123';x.font='12px sans-serif';x.fillText((t/1).toFixed(2)+' '+d.estado+' '+Math.round(d.vx),X+5,Y+14);n++}}
+document.title='ok';</script>

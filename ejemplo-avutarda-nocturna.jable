@@ -1,0 +1,10 @@
+{
+  "formato": 1,
+  "id": "avutarda-nocturna",
+  "nombre": "Avutarda nocturna",
+  "colores": {
+    "lomo": "#34406b", "motas": "#aab4e8", "ala": "#2a3459", "vientre": "#cfd6f5", "cuello": "#5d6aa3", "banda": "#12172b",
+    "cabeza": "#44518a", "pico": "#c9a24a", "patas": "#c9a24a", "ojo": "#ffe27a", "galas": "#e9ecff", "puntas": "#12172b"
+  },
+  "proporciones": { "cuello": 0.85, "patas": 0.8, "cuerpo": 1.15, "cola": 1.2, "cabeza": 1.15, "cresta": 1.3 }
+}

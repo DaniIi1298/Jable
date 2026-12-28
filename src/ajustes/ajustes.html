@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Jable</title><link rel="stylesheet" href="ajustes.css">
+<main>
+  <section class="escena" aria-label="Vista previa">
+    <header><h1>Jable</h1><button id="pausa" class="pausa" type="button"></button></header>
+    <canvas id="vista" role="img" aria-label="Vista previa de la mascota"></canvas>
+    <div class="probar"><p id="pista">Toca una acción para verla aquí y en tu escritorio.</p><div id="acciones"></div></div>
+  </section>
+  <section class="panel" aria-label="Ajustes">
+    <h2>Mascota</h2>
+    <label class="fila"><span>Animal</span><select id="mascota"></select></label>
+    <div id="soltar" class="soltar"><span>Suelta aquí un archivo .jable</span><button type="button" id="elegir">Elegir archivo</button><input type="file" id="archivo" accept=".jable,.json" hidden></div>
+    <p id="aviso" class="aviso" role="status"></p>
+    <div class="fila"><span>Aspecto</span><div id="plumajes" class="muestras"></div></div>
+    <div class="fila"><span>A tu gusto</span><div id="colores" class="colores"></div></div>
+    <label class="fila"><span>Tamaño</span><input type="range" data-k="tamano" min="0.6" max="2" step="0.05"><output></output></label>
+    <label class="fila"><span>Contorno</span><input type="checkbox" id="conContorno"><input type="color" id="contorno" aria-label="Color del contorno"></label>
+    <label class="fila"><span>Sombreado</span><input type="checkbox" data-k="sombreado"></label>
+
+    <h2>Puntero</h2>
+    <div class="fila"><span>La mascota</span><div class="opciones" data-k="puntero"><button type="button" data-v="acompanar">Acompaña al puntero</button><button type="button" data-v="sustituir">Lo sustituye</button></div></div>
+    <p class="nota" id="notaPuntero">Al sustituirlo se ocultan la flecha y la mano. El cursor de texto y los de redimensionar se siguen viendo.</p>
+    <div class="fila"><span>Marca del clic</span><div class="opciones" data-k="marca"><button type="button" data-v="huella">Huella</button><button type="button" data-v="punto">Punto</button><button type="button" data-v="ninguna">Ninguna</button></div></div>
+    <label class="fila"><span>Color de la marca</span><input type="color" data-k="marcaColor"></label>
+    <label class="fila"><span>Tamaño de la marca</span><input type="range" data-k="marcaTamano" min="0.6" max="2" step="0.1"><output></output></label>
+
+    <h2>Reacciones</h2>
+    <p class="nota" id="notaGestos" hidden>No se han podido leer los clics y la rueda en este equipo. La mascota sigue al puntero, pero no reacciona a esos gestos.</p>
+    <div id="gestos" class="gestos"></div>
+
+    <h2>General</h2>
+    <label class="fila"><span>Sonidos</span><input type="checkbox" data-k="sonido"></label>
+    <label class="fila"><span>Volumen de los sonidos</span><input type="range" data-k="volumen" min="0" max="1" step="0.05"><output></output></label>
+    <div class="fila"><span>Atajo para pausar o reanudar</span><button type="button" id="atajo" class="atajo"></button></div>
+    <p class="nota mal" id="notaAtajo" hidden>Otro programa ya usa ese atajo. Elige una combinación distinta.</p>
+    <label class="fila"><span>Esconderse con juegos y vídeos a pantalla completa</span><input type="checkbox" data-k="ocultarEnCompleta"></label>
+    <label class="fila"><span>Gastar menos con batería</span><input type="checkbox" data-k="ahorroBateria"></label>
+    <p class="nota" id="notaHz"></p>
+    <label class="fila"><span>No aparecer en capturas ni al compartir pantalla</span><input type="checkbox" data-k="ocultarEnCapturas"></label>
+    <label class="fila"><span>Abrir al iniciar sesión</span><input type="checkbox" data-k="arrancarConSistema"></label>
+    <details class="nota"><summary>Créditos de los sonidos</summary>
+      <p>Panda: Charlton y otros, PLOS ONE (2019), CC BY 4.0. Panda rojo: Cao y otros, figshare (2016), CC BY 4.0. Shiba: ESC-50 de K. J. Piczak, CC BY 3.0, con grabaciones de ipears1, LittleBigSounds y fabiopx. Cabrito y T-rex: OpenGameArt, CC0. Clips recortados y ajustados. Los enlaces están en CREDITOS-SONIDOS.md.</p></details>
+    <p class="nota">Jable funciona sin conexión y no guarda lo que haces con el ratón o el teclado. Versión <span id="version"></span>.</p>
+  </section>
+</main>
+<script type="module" src="ajustes.mjs"></script></html>

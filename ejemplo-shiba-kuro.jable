@@ -1,0 +1,8 @@
+{
+  "formato": 1,
+  "id": "shiba-kuro",
+  "nombre": "Kuro",
+  "base": "shiba",
+  "colores": { "pelo": "#35302f", "claro": "#f0d2ab", "hocico": "#f3dcbc", "oreja": "#c99a72", "ojo": "#6b3f22" },
+  "proporciones": { "orejas": 1.15, "patas": 0.9, "cuerpo": 1.05, "cola": 1.1 }
+}
