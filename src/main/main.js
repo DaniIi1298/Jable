@@ -1,4 +1,5 @@
 const { app, session, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, globalShortcut, powerMonitor } = require('electron');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { Ajustes } = require('./ajustes.js');
@@ -8,6 +9,8 @@ const { Delante } = require('./delante.js');
 const { escuchar } = require('./raton.js');
 const { Vigia } = require('./vigia.js');
 const { Completa } = require('./completa.js');
+const { Papelera, buscarIcono } = require('./papelera.js');
+const { preparar } = require('./fondo.js');
 
 if (!app.requestSingleInstanceLock()) { console.log('Jable ya está abierta. Ciérrala antes de volver a arrancarla.'); app.quit(); }
 app.setAppUserModelId('com.jable.app');
@@ -33,6 +36,7 @@ const lider = () => capas[mando()]?.v;
 function repartir() {
   setImmediate(() => paraCapas('entrada', 'ocupado', ocupado));
   const m = mando(), libres = capas.filter((_c, i) => !completa.si.has(i)).map((c) => c.pantalla);
+  atrapar(0);
   capas.forEach((c, i) => { if (!c.v.isDestroyed()) c.v.webContents.send('capa', { lider: i === m, limites: c.b, hz: c.hz, pantallas: [c.pantalla, ...libres.filter((p) => p !== c.pantalla)] }); });
 }
 /** ¿Está el ratón en un monitor ocupado? Ahí la mascota ni sale ni estorba. */
@@ -42,7 +46,66 @@ const alLider = (...a) => {
   if (a[0] === 'soltar') return paraCapas('entrada', ...a);
   if (enOcupado(ult)) return; const l = lider(); if (l && !l.isDestroyed() && ajustes.datos.activa) l.webContents.send('entrada', ...a); };
 
+// ---- tocar la mascota ----
+// Las ventanas dejan pasar los clics. Solo se los quedan con el ratón encima de la mascota (1) o mientras la tienes cogida (2)
+let atrapado = 0, pedido = 0, sueltos = 0;
+function atrapar(n) {
+  pedido = n; if (!raton?.ok || !ajustes.datos.activa || enMenu()) n = 0; // dentro del menú los clics son del menú, aunque la mascota esté debajo
+  if (n === atrapado) return; const cambia = !n !== !atrapado; atrapado = n; sueltos = 0;
+  if (cambia) capas.forEach((c, i) => { if (!c.v.isDestroyed()) c.v.setIgnoreMouseEvents(!n || completa.si.has(i)); });
+  paraCapas('entrada', 'cursor', n);
+}
+/** Si Windows no avisó de que soltaste el botón (pasa con programas de administrador), se suelta igual. */
+function vigilarBoton() { if (atrapado !== 2 || !win) return; sueltos = win.boton() ? 0 : sueltos + 1; if (sueltos >= 3) { sueltos = 0; for (const b of [1, 2]) paraCapas('entrada', 'soltar', b); } }
+
+// ---- menú de la mascota ----
+let menuV = null, menuEn = null;
+const menuAbierto = () => !!menuV && !menuV.isDestroyed() && menuV.isVisible();
+/** ¿Está el ratón dentro del menú? */
+const enMenu = () => { if (!menuAbierto()) return false; const p = screen.getCursorScreenPoint(), b = menuV.getBounds(); return p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height; };
+const asa = (v) => Number(v.getNativeWindowHandle().readBigUInt64LE());
+function abrirMenu(datos) {
+  const d = ajustes.datos; menuEn = screen.getCursorScreenPoint();
+  const manda = () => { if (!menuV.isDestroyed()) menuV.webContents.send('menu', { idioma: idioma(), especie: mascotas.buscar(d.mascota), sonido: d.sonido, pelota: !!datos?.pelota, siesta: !!datos?.siesta }); };
+  if (menuV && !menuV.isDestroyed()) return manda();
+  menuV = new BrowserWindow({ width: 320, height: 420, show: false, frame: false, transparent: true, hasShadow: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, title: 'Jable', backgroundColor: '#00000000', webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false } });
+  menuV.setAlwaysOnTop(true, 'screen-saver'); menuV.on('blur', () => cerrarMenu()); menuV.webContents.on('did-finish-load', manda); menuV.loadFile(path.join(__dirname, '../menu/menu.html'));
+}
+function colocarMenu({ w, h }) {
+  if (!menuEn || !menuV || !(w > 0 && w < 800 && h > 0 && h < 1200)) return;
+  const a = screen.getDisplayNearestPoint(menuEn).workArea, sitio = (p, t, ini, fin) => Math.round(p + t <= fin ? p : p - t >= ini ? p - t : Math.max(ini, fin - t)); // si no cabe hacia un lado, hacia el otro
+  menuV.setContentProtection(ajustes.datos.ocultarEnCapturas); menuV.setBounds({ x: sitio(menuEn.x, w, a.x, a.x + a.width), y: sitio(menuEn.y, h, a.y, a.y + a.height), width: Math.round(w), height: Math.round(h) }); menuV.show(); menuV.moveTop(); atrapar(pedido);
+}
+function cerrarMenu(id = null) { menuEn = null; if (menuAbierto()) { menuV.hide(); atrapar(pedido); } const l = lider(); if (l && !l.isDestroyed()) l.webContents.send('entrada', 'menu', id); }
+function elegir(id) {
+  const deLaApp = { sonido: () => cambiar({ sonido: !ajustes.datos.sonido }), pausar: () => cambiar({ activa: false }), ajustes: abrirAjustes, ensayar: () => irAPapelera(buscarIcono(), true) }[id];
+  cerrarMenu(deLaApp ? null : id); deLaApp?.();
+}
+
+// ---- la papelera ----
+let icono = null, vecesPapelera = 0;
+const abrirImagen = (ruta) => { try { const i = nativeImage.createFromBuffer(fs.readFileSync(ruta)); if (i.isEmpty()) return null; const { width: w, height: h } = i.getSize(); return { w, h, p: i.toBitmap() }; } catch { return null; } };
+/** Manda a la mascota a jugar con el icono real de la papelera. Si no se ve en el escritorio, saca una dibujada cerca del ratón. */
+async function irAPapelera(donde, ensayo = false) {
+  const vez = ++vecesPapelera, d = await Promise.race([donde, new Promise((f) => setTimeout(f, 2500, null))]), l = lider(); if (!l || l.isDestroyed() || !ajustes.datos.activa) return;
+  let P = null; try { P = preparar(d, abrirImagen); } catch (e) { console.error('Icono de la papelera:', e.message); }
+  let sitio = null;
+  if (P) {
+    const I = P.icono, C = P.celda, a = screen.screenToDipPoint({ x: I.x, y: I.y }), k = screen.getDisplayNearestPoint(a).scaleFactor || 1, c = screen.screenToDipPoint({ x: C.x, y: C.y });
+    const base = { x: a.x + I.cx / k, y: a.y + I.base / k };
+    // Con una ventana delante no se ve el icono de verdad, así que no hay nada que tapar
+    const visible = !win?.escritorio || win.escritorio([[I.x + I.cx, I.y + I.base - I.alto / 2], [C.x + 3, C.y + 3], [C.x + C.ancho - 3, C.y + C.alto - 3]]);
+    sitio = { ...base, casa: { ...base, e: I.alto / k / 24.5, img: { cx: I.cx / k, base: I.base / k, lado: P.lado / k }, parche: visible && P.parche ? { x: c.x, y: c.y, w: C.ancho / k, h: C.alto / k } : null, lleno: ensayo && P.estado === 'lleno' } };
+  }
+  const r = screen.getCursorScreenPoint(); if (!sitio || enOcupado(sitio)) sitio = { x: r.x - 150, y: r.y + 60, casa: null }; if (enOcupado(sitio)) return;
+  if (sitio.casa) paraCapas('icono', { lleno: P.lleno, vacio: P.vacio, parche: P.parche, lado: P.lado, ancho: P.celda.ancho, alto: P.celda.alto });
+  l.webContents.send('entrada', 'vaciar', sitio);
+  // Si solo borraste una parte, el icono vuelve lleno
+  if (!ensayo && win) setTimeout(async () => { const n = await win.papelera(); if (vez === vecesPapelera && n !== null) paraCapas('entrada', 'queda', n > 0); }, 2600);
+}
+
 function crearCapas() {
+  cerrarMenu();
   for (const c of capas) c.v.destroy();
   completa.olvidar();
   const pral = screen.getPrimaryDisplay().id;
@@ -66,7 +129,8 @@ function crearCapas() {
       mandarRaton(true);
     });
     v.webContents.on('render-process-gone', () => { puntero.fijar(false); setTimeout(crearCapas, 500); });
-    return { v, b, pantalla: d.bounds, hz: d.displayFrequency };
+    // `suelo`: donde bota lo que se lanza, encima de la barra de tareas
+    return { v, b, pantalla: { ...d.bounds, suelo: d.workArea.y + d.workArea.height - 2 }, hz: d.displayFrequency };
   });
   aplicarCaptura();
 }
@@ -77,6 +141,7 @@ function mandarRaton(forzar) {
   if (!ajustes.datos.activa) return false;
   const p = screen.getCursorScreenPoint(); if (MIDE) return false;
   if (!forzar && p.x === ult.x && p.y === ult.y) return false;
+  if (menuAbierto()) atrapar(pedido);
   // La primera capa siempre necesita la posición; las demás, solo mientras el ratón está o acaba de estar en su monitor
   const en = (b, q) => q.x >= b.x - 40 && q.x < b.x + b.width + 40 && q.y >= b.y - 40 && q.y < b.y + b.height + 40;
   if (enOcupado(p)) { ult = p; return true; } // en un juego no se la persigue: espera donde estaba
@@ -98,7 +163,8 @@ function vigilarCapas() {
   let ok = false;
   if (ajustes.datos.activa) {
     const propias = capas.filter(({ v }) => !v.isDestroyed() && v.isVisible()).map(({ v, b }) => ({ b, h: Number(v.getNativeWindowHandle().readBigUInt64LE()), subir: () => v.moveTop() }));
-    delante.revisar(propias);
+    delante.revisar(propias, menuAbierto() ? [asa(menuV)] : []);
+    if (menuAbierto() && propias.some((p) => !win.encima(asa(menuV), p.h))) menuV.moveTop(); // el menú, siempre por delante de la mascota
     if (puntero.oculto) puntero.tapar(enOcupado(screen.getCursorScreenPoint()) || win.tapado(propias.map((p) => p.h)));
     const barra = win.barra();
     if (barra) {
@@ -123,6 +189,7 @@ const aplicarCaptura = () => { for (const c of capas) c.v.setContentProtection(a
 
 function aplicar(antes = {}) {
   const d = ajustes.datos;
+  if (!d.activa) { atrapar(0); cerrarMenu(); }
   if (d.activa !== antes.activa) capas.forEach((c, i) => (d.activa && !completa.si.has(i) ? c.v.showInactive() : c.v.hide()));
   puntero.fijar(!MIDE && d.activa && d.puntero === 'sustituir');
   if (d.ocultarEnCapturas !== antes.ocultarEnCapturas) aplicarCaptura();
@@ -178,6 +245,10 @@ app.whenReady().then(async () => {
   ipcMain.on('dibujo', (e, d) => { capas.forEach((c, i) => { if (!c.v.isDestroyed() && !completa.si.has(i) && c.v.webContents !== e.sender) c.v.webContents.send('dibujo', d); }); });
   // La ventana mide los hercios reales; lo que dice Windows sirve mientras tanto
   ipcMain.on('hz', (e, n) => { const c = capas.find((x) => !x.v.isDestroyed() && x.v.webContents === e.sender); if (c && n > 20 && n < 1000 && Math.round(n) !== Math.round(c.hz)) { c.hz = n; avisarAjustes(); } });
+  ipcMain.on('atrapar', (e, n) => { if (e.sender === lider()?.webContents) atrapar(n === 2 ? 2 : n ? 1 : 0); });
+  ipcMain.on('menu', (e, d) => { if (e.sender === lider()?.webContents) abrirMenu(d); });
+  ipcMain.on('menu-listo', (_e, t) => colocarMenu(t));
+  ipcMain.on('elegir', (_e, id) => elegir(id === null ? null : String(id)));
   ipcMain.on('probar', (_e, id) => alLider('probar', String(id)));
 
   bateria = powerMonitor.isOnBatteryPower();
@@ -187,9 +258,16 @@ app.whenReady().then(async () => {
     if (win) { delante = new Delante(win); const mirar = () => { vigilarCapas(); setTimeout(mirar, vigia.esperaVentanas()); }; mirar(); }
     if (win && !MIDE) setInterval(mirarCompleta, 400);
     if (win) setInterval(() => { const n = !!ajustes.datos.activa && win.ocupado(); if (n !== ocupado) { ocupado = n; if (!MIDE) paraCapas('entrada', 'ocupado', n); } }, 200);
+    if (win && !MIDE) {
+      setInterval(vigilarBoton, 60);
+      const papelera = new Papelera({ dialogo: () => win.dialogo(), contar: () => win.papelera(), alAbrir: () => { icono = buscarIcono(); }, alBorrar: () => irAPapelera(icono) });
+      setInterval(() => { if (ajustes.datos.activa && ajustes.datos.gestos.papelera !== false) papelera.mirar().catch((e) => console.error('Papelera:', e.message)); }, 200);
+    }
   };
   if (MIDE) return require('../../herramientas/medir.js')({ lider, enviar: (...a) => { if (a[0] === 'raton') vigia.actividad(); paraCapas(...a); }, estado: () => ({ ...estado(), especie: mascotas.buscar('cabrito'), colores: {} }), pantallas: capas.map((c) => ({ bounds: c.b })), vigilar: () => { raton = { ok: true, parar() {} }; vigilar(); } });
-  raton = escuchar((tipo, dato) => { if (tipo === 'mover') return ratonMovido(); vigia.actividad(); mandarRaton(); alLider(tipo, dato); });
+  raton = escuchar((tipo, dato) => { if (tipo === 'mover') return ratonMovido(); vigia.actividad(); mandarRaton();
+    if (menuAbierto() && tipo !== 'soltar') { if (enMenu()) return; if (tipo === 'pulsar') cerrarMenu(); }
+    alLider(tipo, dato); });
   if (!raton.ok) console.error('Sin gestos globales:', raton.error?.message);
   vigilar();
 

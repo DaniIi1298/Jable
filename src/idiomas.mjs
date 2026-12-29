@@ -5,6 +5,8 @@ export const TEXTOS = {
   es: {
     // Icono junto al reloj
     enPausa: 'Jable (en pausa)', pausar: 'Pausar', reanudar: 'Reanudar', sonido: 'Sonido', abrirAjustes: 'Ajustes…', salir: 'Salir',
+    // Menú al hacer clic derecho sobre la mascota
+    sacarPelota: 'Sacar la pelota', guardarPelota: 'Guardar la pelota', siesta: 'Echar una siesta', despertarla: 'Despertar', ensayar: 'Jugar a vaciar la papelera', ensayarNota: 'No borra nada',
     // Ventana de ajustes
     vistaPrevia: 'Vista previa', vistaMascota: 'Vista previa de la mascota', ajustes: 'Ajustes',
     pista: 'Toca una acción para verla aquí y en tu escritorio.',
@@ -32,6 +34,7 @@ export const TEXTOS = {
   },
   en: {
     enPausa: 'Jable (paused)', pausar: 'Pause', reanudar: 'Resume', sonido: 'Sound', abrirAjustes: 'Settings…', salir: 'Exit',
+    sacarPelota: 'Bring out the ball', guardarPelota: 'Put the ball away', siesta: 'Take a nap', despertarla: 'Wake up', ensayar: 'Play at emptying the bin', ensayarNota: 'Nothing gets deleted',
     vistaPrevia: 'Preview', vistaMascota: 'Preview of the pet', ajustes: 'Settings',
     pista: 'Click an action to see it here and on your desktop.',
     mascota: 'Pet', animal: 'Animal', suelta: 'Drop a .jable file here', elegir: 'Choose file', anadida: '{nombre} is now on your desktop.',
@@ -63,17 +66,17 @@ export const GESTOS = {
     ave: { picotazo: 'Picotazo', aletazo: 'Aletazo', canto: 'Canto', cortejo: 'Cortejo', arrastre: 'tira de ello' },
     cuadrupedo: { picotazo: 'Zarpazo', aletazo: 'Se sacude', canto: 'Voz', cortejo: 'Gracia', arrastre: 'muerde y tira' },
     dino: { picotazo: 'Mordisco', aletazo: 'Coletazo', salto: 'Pisotón', canto: 'Rugido', cortejo: 'Gracia', arrastre: 'muerde y tira' },
-    todos: { salto: 'Salto', rodar: 'Rodar', caida: 'Caída', propio: 'Por su cuenta', bola: 'se hace bola', cae: 'cae', espera: 'espera', duerme: 'se duerme', gestos: 'hace gestos', acariciar: 'se deja acariciar' },
+    todos: { salto: 'Salto', rodar: 'Rodar', caida: 'Caída', propio: 'Por su cuenta', bola: 'se hace bola', cae: 'cae', espera: 'espera', duerme: 'se duerme', gestos: 'hace gestos', acariciar: 'se deja acariciar', coger: 'la coges y la lanzas', abrir: 'abre su menú', vaciar: 'va a ayudarte' },
     gracias: { bracitos: 'Aplaude', voltereta: 'Volteretas', brincos: 'Brincos', erguido: 'Se yergue', reverencia: 'A jugar' },
-    entradas: { clic: 'Clic', clicDerecho: 'Clic derecho', clicCentral: 'Clic central', arrastre: 'Arrastrar', rueda: 'Rueda', volumen: 'Tecla volumen', sacudidaSuave: 'Sacudir', sacudidaFuerte: 'Sacudir fuerte', carga: 'PC ocupado', dormir: 'Quieto', iniciativa: 'Por su cuenta', caricias: 'Pasar el ratón despacio por encima' },
+    entradas: { clic: 'Clic', clicDerecho: 'Clic derecho', clicCentral: 'Clic central', arrastre: 'Arrastrar', rueda: 'Rueda', volumen: 'Tecla volumen', sacudidaSuave: 'Sacudir', sacudidaFuerte: 'Sacudir fuerte', carga: 'PC ocupado', dormir: 'Quieto', iniciativa: 'Por su cuenta', caricias: 'Pasar el ratón despacio por encima', agarrar: 'Mantener el clic encima', menu: 'Clic derecho encima', papelera: 'Vaciar la papelera' },
   },
   en: {
     ave: { picotazo: 'Peck', aletazo: 'Wing flap', canto: 'Song', cortejo: 'Courtship', arrastre: 'tugs at it' },
     cuadrupedo: { picotazo: 'Swipe', aletazo: 'Shake off', canto: 'Call', cortejo: 'Trick', arrastre: 'bites and pulls' },
     dino: { picotazo: 'Bite', aletazo: 'Tail swipe', salto: 'Stomp', canto: 'Roar', cortejo: 'Trick', arrastre: 'bites and pulls' },
-    todos: { salto: 'Jump', rodar: 'Roll', caida: 'Fall', propio: 'On its own', bola: 'curls into a ball', cae: 'falls over', espera: 'waits', duerme: 'falls asleep', gestos: 'plays around', acariciar: 'enjoys being petted' },
+    todos: { salto: 'Jump', rodar: 'Roll', caida: 'Fall', propio: 'On its own', bola: 'curls into a ball', cae: 'falls over', espera: 'waits', duerme: 'falls asleep', gestos: 'plays around', acariciar: 'enjoys being petted', coger: 'pick it up and throw it', abrir: 'opens its menu', vaciar: 'runs to help' },
     gracias: { bracitos: 'Clap', voltereta: 'Somersaults', brincos: 'Hops', erguido: 'Stand up', reverencia: 'Play bow' },
-    entradas: { clic: 'Click', clicDerecho: 'Right click', clicCentral: 'Middle click', arrastre: 'Drag', rueda: 'Wheel', volumen: 'Volume key', sacudidaSuave: 'Shake', sacudidaFuerte: 'Shake hard', carga: 'PC busy', dormir: 'Mouse still', iniciativa: 'On its own', caricias: 'Move the mouse slowly over it' },
+    entradas: { clic: 'Click', clicDerecho: 'Right click', clicCentral: 'Middle click', arrastre: 'Drag', rueda: 'Wheel', volumen: 'Volume key', sacudidaSuave: 'Shake', sacudidaFuerte: 'Shake hard', carga: 'PC busy', dormir: 'Mouse still', iniciativa: 'On its own', caricias: 'Move the mouse slowly over it', agarrar: 'Hold the click on it', menu: 'Right click on it', papelera: 'Empty the Recycle Bin' },
   },
 };
 

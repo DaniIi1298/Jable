@@ -97,6 +97,22 @@ export function mimar(b, m, t, l, est) {
   b.fx.amor = m; b.fx.fase = t; return b;
 }
 
+// ---- Cuando la coges, la lanzas o se da un golpe ----
+/** Colgada del lomo: patas largas a su aire, cuello bailón y aleteos si la zarandeas. */
+export function colgada(t, s) {
+  const v = s.v, l = limita(s.va / 9, -1, 1), w = t * (6 + v * 13), a = sin(w), f = sin(t * (14 + v * 16)), ab = 0.16 + v * 0.75;
+  return aplicar(reposo(), { cuerpo: { pitch: -0.32 }, cabeza: { x: -l * 9, y: 60 - v * 5, z: 15, roll: -l * 0.45, pitch: 0.08, yaw: sin(t * 1.6) * 0.35 * (1 - v) }, patas: { punta: 0.55 }, pataI: { x: 4 - l * 6, y: 1.5 + max(0, a) * 7, z: 4 + a * 9 }, pataD: { x: -4 - l * 6, y: 1.5 + max(0, -a) * 7, z: 4 - a * 9 }, alaI: { abre: ab, sube: 0.2 + f * 0.7 }, alaD: { abre: ab, sube: 0.2 + f * 0.7 }, cola: { abanico: 0.3 + v * 0.6, pitch: -0.15 }, cresta: { alza: 0.5 + v * 0.5 }, pico: { abre: 0.15 + v * 0.8 } });
+}
+export function lanzada(t) {
+  const f = sin(t * 33), w = sin(t * 21);
+  return aplicar(reposo(), { cuerpo: { pitch: -0.15 }, cabeza: { x: w * 5, y: 57, z: 18, roll: w * 0.35, pitch: -0.1 }, patas: { punta: 0.4 }, pataI: { x: 9, y: 6 + w * 5, z: 9 }, pataD: { x: -9, y: 6 - w * 5, z: -5 }, alaI: { abre: 1, sube: 0.2 + f * 0.95 }, alaD: { abre: 1, sube: 0.2 - f * 0.95 }, cola: { abanico: 1 }, cresta: { alza: 1 }, pico: { abre: 1 } });
+}
+export function mareada(t) {
+  const z = sin(t * 9) * (1 - tramo(t, 0.9, 1.6));
+  return aplicar(reposo(), { cabeza: { x: 3, y: 53 + sin(t * 5) * 2, z: 23, roll: sin(t * 6) * 0.35 }, pataI: { x: 4.6, y: 7 + z * 3, z: 9 + z * 6 }, pataD: { x: -4.6, y: 6 - z * 3, z: 3 - z * 6 }, alaI: { abre: 0.55, sube: -0.1 }, alaD: { abre: 0.5, sube: 0 }, ojo: { mareo: 1 }, pico: { abre: 0.55 }, cresta: { alza: 0.8 }, cola: { abanico: 0.6 }, fx: { estrellas: tramo(t, 0, 0.2), fase: t } });
+}
+export const BASURA = () => ['vendaval'];
+
 export const ACCIONES = {
   ...PROPIAS,
   picotazo: { dur: 0.38, parcial: true, pose(t, base, ctx) {
@@ -118,6 +134,10 @@ export const ACCIONES = {
   caida: { dur: 4, pose(t) {
     const g = 1 - Math.pow(1 - limita(t / 1.05, 0, 1), 2), cae = tramo(t, 0.95, 1.35), lev = tramo(t, 3.1, 3.75), k = cae * (1 - lev), bota = pulso(t, 1.35, 1.6) * 3, p = pulso(t, 1.35, 3.1), z = sin(t * 11);
     return aplicar(reposo(), { raiz: { yaw: g * TAU * 2 + sin(t * 5) * 0.12 * (1 - k), roll: k * 2.55, y: -k * 17 + bota, pivote: 30 }, cabeza: { x: k * 5, y: mezcla(60, 52, k), z: mezcla(19, 23, k), roll: sin(t * 8) * 0.3 * (1 - k), pitch: -0.1 }, pataI: { x: 4.6, y: k * (7 + z * 3 * p), z: k * (9 + z * 6 * p) }, pataD: { x: -4.6, y: k * (6 - z * 3 * p), z: k * (3 - z * 6 * p) }, alaI: { abre: 0.6 * k, sube: -0.1 }, alaD: { abre: 0.5 * k, sube: 0 }, ojo: { mareo: t > 0.3 && t < 3.5 ? 1 : 0 }, pico: { abre: 0.5 * k }, cresta: { alza: 0.8 }, cola: { abanico: k * 0.6 }, fx: { estrellas: k, fase: t } }); } },
+  /** Vaciar la papelera: le quita la tapa de un picotazo y la vacía a aletazos. */
+  vendaval: { dur: 2.9, golpe: 0.5, efecto: 'sopla', lejos: 47, mueve: (t) => 6 * tramo(t, 0.1, 0.42) - 9 * tramo(t, 0.55, 0.85) + 3 * tramo(t, 2.4, 2.8), pose(t) {
+    const p = pulso(t, 0.18, 0.72), a = tramo(t, 0.6, 0.85) * (1 - tramo(t, 1.95, 2.2)), f = sin((t - 0.6) * 27), o = tramo(t, 2.2, 2.4) * (1 - tramo(t, 2.7, 2.9));
+    return aplicar(reposo(), { cuerpo: { pitch: 0.28 * p - 0.42 * a - 0.1, y: -3 * p + (1.5 + f * 1.4) * a }, cabeza: { y: 61 - 31 * p - 6 * a + o * 3, z: 21 + 12 * p - 5 * a, pitch: 0.05 + 0.6 * p - 0.05 * a - o * 0.2 }, pataI: { z: 1 + 5 * a }, pataD: { z: 1 - 5 * a }, alaI: { abre: max(a, o * 0.2), sube: 0.15 + f * 0.95 }, alaD: { abre: max(a, o * 0.2), sube: 0.15 + f * 0.95 }, cola: { abanico: max(a, o * 0.7), pitch: 0.12 - 0.3 * a }, cresta: { alza: max(0.25, a, o) }, pico: { abre: 0.5 * a + pulso(t, 0.4, 0.6) * 0.8 }, ojo: { abre: 1 - o * 0.6 }, fx: { polvo: a * 0.9, fase: t } }); } },
   despertar: { dur: 0.95, pose(t) {
     const s = tramo(t, 0.05, 0.5), a = pulso(t, 0.25, 0.95), n = sin(t * 34) * a;
     return aplicar(reposo(), { cuerpo: { y: mezcla(-18, 0, s), roll: n * 0.09 }, cabeza: { x: mezcla(1.5, n * 2, s), y: mezcla(30, 61, s), z: mezcla(13, 20, s), pitch: mezcla(0.5, 0, s), roll: n * 0.22 }, pataI: { z: mezcla(7, 1, s) }, pataD: { z: mezcla(7, 1, s) }, ojo: { abre: s }, alaI: { abre: a * 0.3, sube: 0.2 }, alaD: { abre: a * 0.3, sube: 0.2 }, cresta: { alza: a } }); } },

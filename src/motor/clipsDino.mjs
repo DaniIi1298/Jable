@@ -102,6 +102,22 @@ export function mimar(b, m, t, l, est) {
   b.cola.lado = mezcla(b.cola.lado, sin(t * (d ? 2.5 : 8)) * 0.7, m * (d ? 0.25 : 1)); b.fx.amor = m; b.fx.fase = t; return b;
 }
 
+// ---- Cuando la coges, la lanzas o se da un golpe ----
+/** Colgado del cogote: corre en el aire y manotea con lo poco que tiene. */
+export function colgada(t, s, E) {
+  const v = s.v, l = limita(s.va / 9, -1, 1), w = t * (8 + v * 12), a = sin(w), k = 0.6 + v * 0.6;
+  return aplicar(reposo(), { cuerpo: { pitch: -0.62, y: 1 }, cabeza: { x: -l * 3, y: 3.5, z: -4.5, pitch: 0.1 - v * 0.2, roll: -l * 0.3, yaw: sin(t * 1.4) * 0.2 * (1 - v) }, patas: { punta: 0.45 }, pataI: { x: -l * 4, y: 1 + a * 2.5 * k, z: 3 + cos(w) * 7 * k }, pataD: { x: -l * 4, y: 1 - a * 2.5 * k, z: 3 - cos(w) * 7 * k }, brazoI: { alza: 0.8 + sin(t * 31) * 0.45, abre: 0.7 }, brazoD: { alza: 0.8 - sin(t * 31) * 0.45, abre: 0.7 }, boca: { abre: 0.25 + v * 0.75 }, cola: { alza: -0.5, curva: 0.35, lado: -l * 1.5 + sin(t * 5) * 0.3, onda: 0.14, fase: t * 5 } });
+}
+export function lanzada(t) {
+  const z = sin(t * 25), w = sin(t * 25 + 2);
+  return aplicar(reposo(), { cuerpo: { pitch: -0.4 }, cabeza: { y: 2, z: -2, pitch: -0.2, roll: z * 0.12 }, patas: { punta: 0.4 }, pataI: { x: 6, y: 5 + z * 3, z: 7 + w * 4 }, pataD: { x: -6, y: 5 + w * 3, z: 7 + z * 4 }, brazoI: { alza: 1 + z * 0.4, abre: 1 }, brazoD: { alza: 1 + w * 0.4, abre: 1 }, boca: { abre: 1 }, cola: { alza: 0.2, curva: 0.2, lado: w * 1.1, onda: 0.2, fase: t * 18 } });
+}
+export function mareada(t) {
+  const z = sin(t * 9) * (1 - tramo(t, 0.9, 1.6));
+  return aplicar(reposo(), { cabeza: { y: -3, z: 2, roll: sin(t * 6) * 0.2, yaw: sin(t * 4.5) * 0.3 }, pataI: { y: 3 + z * 2, z: 5 + z * 4 }, pataD: { y: 3 - z * 2, z: 2 - z * 4 }, brazoI: { alza: 0.5 + z * 0.3, abre: 1 }, brazoD: { alza: 0.5 - z * 0.3, abre: 1 }, ojo: { mareo: 1 }, boca: { abre: 0.55 }, cola: { alza: 0, curva: 0, lado: 0.3 }, fx: { estrellas: tramo(t, 0, 0.2), fase: t } });
+}
+export const BASURA = () => ['zarandeo'];
+
 export const ACCIONES = {
   ...PROPIAS,
   picotazo: { dur: 0.46, parcial: true, pose(t, b, { mira, especie: E }) { // mordisco
@@ -124,6 +140,10 @@ export const ACCIONES = {
   caida: { dur: 4, pose(t, b, { especie }) {
     const g = 1 - Math.pow(1 - limita(t / 1.05, 0, 1), 2), k = tramo(t, 0.95, 1.3) * (1 - tramo(t, 3.15, 3.75)), p = pulso(t, 1.3, 3.1), z = sin(t * 10);
     return aplicar(reposo(), { raiz: { yaw: g * TAU * 2 + sin(t * 5) * 0.12 * (1 - k), roll: k * 1.55, y: -k * alturasDino(especie).costado + pulso(t, 1.3, 1.6) * 4 }, cabeza: { x: -k * 4, y: -k * 7, z: k * 3, roll: sin(t * 8) * 0.25 * (1 - k) }, pataI: { y: k * (4 + z * 3 * p), z: k * 5 + z * 7 * p }, pataD: { y: k * (4 - z * 3 * p), z: k * 2 - z * 7 * p }, brazoI: { alza: k * (0.5 + z * 0.5 * p), abre: k }, brazoD: { alza: k * (0.5 - z * 0.5 * p), abre: k }, ojo: { mareo: t > 0.3 && t < 3.5 ? 1 : 0 }, boca: { abre: k * 0.6 }, cola: { alza: 0, curva: 0, lado: 0.3 }, fx: { estrellas: k, fase: t } }); } },
+  /** Vaciar la papelera: con los brazos no llega, así que la muerde, la zarandea y la lanza. */
+  zarandeo: { dur: 3.2, golpe: 1.02, suelta: 2.35, efecto: 'muerde', lejos: 41, mueve: (t) => 7 * tramo(t, 0.05, 0.3) - 7 * tramo(t, 1.1, 1.4), pose(t, b, { especie: E }) {
+    const i = tramo(t, 0.05, 0.3) * (1 - tramo(t, 0.68, 0.8)), z = sin(t * 27) * i, m = pulso(t, 0.76, 1.18), s = tramo(t, 1.12, 1.35) * (1 - tramo(t, 2.3, 2.45)), y = sin((t - 1.2) * 19) * s, l = pulso(t, 2.1, 2.6), r = tramo(t, 2.55, 2.8) * (1 - tramo(t, 3, 3.2)), H = alturasDino(E).centro + E.medidas.cab[0];
+    return aplicar(reposo(), { cuerpo: { pitch: -0.12 + 0.24 * i + 0.3 * m - 0.12 * s - 0.2 * l, y: -2 * i - 3 * m, roll: y * 0.12 }, cabeza: { y: -4 * i - (H - 25) * m + 1.5 * s + 4 * l, z: 2 * i + 5 * m + 2 * s, yaw: y * 0.6, pitch: 0.1 * i + 0.25 * m - 0.1 * s - 0.4 * l - r * 0.25, roll: y * 0.28 }, brazoI: { alza: 0.95 * i + z * 0.5 + 0.5 * s + r, abre: 0.25 * i + 0.4 * s + r }, brazoD: { alza: 0.95 * i - z * 0.5 + 0.5 * s + r, abre: 0.25 * i + 0.4 * s + r }, pataI: { z: 3 * s }, pataD: { z: -3 * s }, boca: { abre: max(pulso(t, 0.74, 1.04), 0.42 * s, l * 0.8, r * 0.9) }, ojo: { abre: 1 - 0.45 * s }, cola: { alza: -0.2 + 0.3 * (m + s), lado: -y * 1.1 }, fx: { polvo: s * 0.5, fase: t } }); } },
   despertar: { dur: 1.2, pose(t) { // bostezo
     const s = tramo(t, 0.05, 0.55), e = pulso(t, 0.3, 1.2);
     return aplicar(reposo(), { cuerpo: { baja: 1 - s, pitch: -0.12 * s - e * 0.12 }, cabeza: { y: mezcla(-11.5, 0, s) + e * 3, z: 5 * (1 - s), pitch: 0.12 - e * 0.55 }, pataI: { z: 6 * (1 - s) }, pataD: { z: 6 * (1 - s) }, brazoI: { alza: e, abre: e }, brazoD: { alza: e, abre: e }, boca: { abre: e }, ojo: { abre: s * (1 - e * 0.9) }, cola: { alza: -0.2 + e * 0.3 } }); } },

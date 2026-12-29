@@ -588,6 +588,11 @@ function dino(ctx, P, op, luz) {
 
 const CUERPOS = { ave, cuadrupedo, dino };
 
+/** En la mano o por los aires, el dibujo entero gira y se chafa alrededor del centro del cuerpo. */
+const transforma = (L) => (ctx) => { ctx.translate(0, -L.pivote); ctx.scale(L.ex, L.ey); ctx.rotate(L.giro); ctx.scale(L.lx, L.ly); ctx.translate(0, L.pivote); };
+/** Dónde acaba un punto del dibujo con esa transformación. */
+const llevado = (L, [x, y]) => { if (!L) return [x, y]; const a = x * L.lx, b = (y + L.pivote) * L.ly, c = Math.cos(L.giro), s = Math.sin(L.giro); return [(a * c - b * s) * L.ex, (a * s + b * c) * L.ey - L.pivote]; };
+
 /**
  * Dibuja la mascota con los pies en (0,0) del contexto. 1 unidad = 1 px antes de escalar.
  * op: { especie, contorno:false|color, grosor, sombreado, huesos }
@@ -601,26 +606,29 @@ export function dibujar(ctx, P, op) {
   const { piezas, mundo } = T;
   sombra(ctx, P, radio);
 
+  const L = P.libre; ctx.save(); if (L) transforma(L)(ctx);
   piezas.sort((a, b) => a.z - b.z);
   if (op.contorno) { const gr = op.grosor ?? 2.2; for (const p of piezas) { ctx.fillStyle = op.contorno; p.borde(gr); } }
   if (op.huesos) ctx.globalAlpha = 0.35;
   for (const p of piezas) p.pinta();
-  ctx.globalAlpha = 1;
-  efectos(ctx, P, px(mundo(hc)), C);
+  ctx.globalAlpha = 1; ctx.restore();
+  efectos(ctx, P, llevado(L, px(mundo(hc))), C);
 }
 
 /** Mascota modelada en Blender: misma pose, sombra y efectos; solo cambia cómo se pinta el cuerpo. */
 function conModelo(ctx, P, op, modelo) {
   const { F, mundo, cabeza, ojos } = colocarHuesos(modelo.d.huesos, P, op.especie);
   sombra(ctx, P, (op.especie.medidas?.cuerpo[2] ?? 14.5) * op.especie.proporciones.cuerpo * 1.45);
-  modelo.pintar(ctx, F, mundo, op, P.ojo.abre < 0.35);
+  const L = P.libre; modelo.pintar(ctx, F, mundo, op, P.ojo.abre < 0.35, L && transforma(L));
+  ctx.save(); if (L) transforma(L)(ctx);
   if (P.ojo.mareo > 0.5) for (const o of ojos) { // espirales de mareo sobre los ojos que se ven
     const c = mundo(F.cabeza(o)), n = mundo(F.cabeza([o[0] * 1.2, o[1], o[2] + 1]));
     if (prof(n) - prof(c) < 0.35) continue;
     const [x, y] = px(c); ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 0.6; ctx.lineCap = 'round'; ctx.beginPath();
     for (let i = 0; i <= 26; i++) { const a = i * 0.5 + P.fx.fase * 7, r = 0.2 + i * 0.062; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.stroke();
   }
-  efectos(ctx, P, px(mundo(cabeza)), op.especie.colores);
+  ctx.restore();
+  efectos(ctx, P, llevado(L, px(mundo(cabeza))), op.especie.colores);
 }
 
 function sombra(ctx, P, radio) {

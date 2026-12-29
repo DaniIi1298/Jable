@@ -3,7 +3,7 @@ import { IDIOMAS, TEXTOS, GESTOS, ANIMALES, PALABRAS, resolver, texto, palabra, 
 import { DE_SERIE, validarMascota } from '../src/mascotas/especies.mjs';
 const require = createRequire(import.meta.url), { Ajustes, limpiar } = require('../src/main/ajustes.js'), { Mascotas } = require('../src/main/mascotas.js');
 const lee = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-const html = lee('ajustes/ajustes.html'), ventana = lee('ajustes/ajustes.mjs'), principal = lee('main/main.js');
+const html = lee('ajustes/ajustes.html'), ventana = lee('ajustes/ajustes.mjs'), principal = lee('main/main.js'), opciones = lee('menu/opciones.mjs');
 const huecos = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const claves = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? claves(v).map((x) => `${k}.${x}`) : [k])).sort();
 
@@ -17,7 +17,7 @@ test('en inglés no queda ningún texto en español', () => {
 });
 test('todo lo que pide el código existe, y no sobra ningún texto', () => {
   const usadas = new Set([...html.matchAll(/data-t(?:-aria)?="(\w+)"/g)].map((m) => m[1]));
-  for (const s of [ventana, principal]) for (const [, dentro] of s.matchAll(/\bt\(([^()]*)/g)) for (const [, k] of dentro.matchAll(/'(\w+)'/g)) usadas.add(k);
+  for (const s of [ventana, principal, opciones]) for (const [, dentro] of s.matchAll(/\bt\(([^()]*)/g)) for (const [, k] of dentro.matchAll(/'(\w+)'/g)) usadas.add(k);
   for (const f of ['mascotas/especies.mjs', 'main/mascotas.js']) for (const [, k] of lee(f).matchAll(/fallo\('(\w+)'/g)) usadas.add(k);
   assert.deepEqual([...usadas].sort(), Object.keys(TEXTOS.es).sort());
 });
@@ -31,7 +31,7 @@ test('todos los animales, aspectos y colores tienen nombre en inglés', () => {
 });
 test('todos los gestos de la ventana tienen nombre en cada animal e idioma', () => {
   const entradas = [...ventana.match(/const GESTOS = (.*);/)[1].matchAll(/\['(\w+)', '(\w+)'\]/g)], acciones = [...ventana.match(/const ACCIONES = (.*);/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-  assert.equal(entradas.length, 12); assert.equal(acciones.length, 8);
+  assert.equal(entradas.length, 15); assert.equal(acciones.length, 8);
   for (const l of IDIOMAS) for (const E of DE_SERIE) { for (const a of [...acciones, ...entradas.map((e) => e[2])]) assert.ok(nombreGesto(l, E, a), `${l} ${E.id} ${a}`); for (const e of entradas) assert.ok(nombreEntrada(l, e[1]), `${l} ${e[1]}`); }
 });
 test('en automático se usa el idioma de Windows, y lo elegido manda', () => {

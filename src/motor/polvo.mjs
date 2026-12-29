@@ -32,6 +32,9 @@ export class Polvo {
     this.lista = this.lista.filter((p) => p.t < p.d);
     if (!d) return;
     const P = d.pose, v = Math.hypot(d.vx, d.vy / ST) / e, ux = d.vx / (Math.hypot(d.vx, d.vy) || 1), uy = d.vy / (Math.hypot(d.vx, d.vy) || 1), s = Math.sin(P.raiz.yaw), c = Math.cos(P.raiz.yaw), a = this.azar;
+    // Porrazo contra un borde: nubes que salen hacia dentro y a los lados
+    for (const g of d.golpes ?? []) for (let i = 0, n = 3 + Math.round(g.f * 5); i < n; i++) { const l = (a() - 0.5) * 2; this.nube(g.x + (g.ny ? l * 14 * e : 0), g.y + (g.nx ? l * 14 * e : 0), e, 1.8 + g.f * 2.6, (g.nx * mezcla(20, 120, a()) + (g.ny ? l * 210 : 0)) * e * (0.4 + g.f), (g.ny * mezcla(10, 60, a()) + (g.nx ? l * 190 : 0)) * e * (0.4 + g.f)); }
+    if (P.libre) { this.huella = {}; this.arriba = {}; this.aire = false; return; }
     const enSuelo = P.raiz.y < 1.5, derrapa = d.estado === 'derrape', corre = ['corre', 'vuelo'].includes(d.estado) || derrapa;
     // El ave en pleno vuelo no levanta polvo; los demás, al caer de cada salto
     const pisa = enSuelo && P.patas.visible > 0.5, fuerza = limita((v - 130) / 330, 0, 1);

@@ -8,7 +8,7 @@ import { texto, palabra, nombreAnimal, nombreGesto, nombreEntrada } from '../idi
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const ACCIONES = ['picotazo', 'aletazo', 'salto', 'canto', 'rodar', 'cortejo', 'caida', 'propio'];
 // Cada entrada y lo que provoca
-const GESTOS = [['clic', 'picotazo'], ['clicDerecho', 'aletazo'], ['clicCentral', 'salto'], ['arrastre', 'arrastre'], ['rueda', 'bola'], ['volumen', 'canto'], ['sacudidaSuave', 'cortejo'], ['sacudidaFuerte', 'cae'], ['carga', 'espera'], ['dormir', 'duerme'], ['iniciativa', 'gestos'], ['caricias', 'acariciar']];
+const GESTOS = [['clic', 'picotazo'], ['clicDerecho', 'aletazo'], ['clicCentral', 'salto'], ['arrastre', 'arrastre'], ['rueda', 'bola'], ['volumen', 'canto'], ['sacudidaSuave', 'cortejo'], ['sacudidaFuerte', 'cae'], ['carga', 'espera'], ['dormir', 'duerme'], ['iniciativa', 'gestos'], ['caricias', 'acariciar'], ['agarrar', 'coger'], ['menu', 'abrir'], ['papelera', 'vaciar']];
 
 let P = null, A = null, montado = null, idioma = null;
 const t = (clave, datos) => texto(idioma, clave, datos), nombre = (id) => nombreGesto(idioma, A.pintada, id);

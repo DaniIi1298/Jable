@@ -40,8 +40,22 @@ export class Sonidos {
     }, en * 1000);
     return true;
   }
-  tocar(id, especie) {
-    if (!this.activo) return;
+  /** Golpes, juguetes y papelera: iguales para todos. `f`: fuerza, de 0 a 1. */
+  objeto(id, f = 0.5) {
+    const papel = (n, en) => { for (let i = 0; i < n; i++) this.soplo(2400 + Math.random() * 2200, 0.07, { en: en + i * 0.08, g: 0.16 }); };
+    const metal = (g, en = 0) => { for (const [q, d] of [[410, 0.3], [1130, 0.2], [2210, 0.12]]) this.tono(q, q * 0.96, d, { en, g: g * 0.4, tipo: 'triangle' }); this.soplo(1800, 0.09, { en, g }); };
+    const s = {
+      coger: () => this.tono(330, 760, 0.13, { g: 0.25, tipo: 'triangle' }), posada: () => this.tono(300, 190, 0.1, { g: 0.16 }), lanzada: () => { this.soplo(900, 0.4, { g: 0.4 }); this.tono(420, 1150, 0.4, { g: 0.12 }); },
+      golpe: () => { this.tono(190 - f * 60, 55, 0.12 + f * 0.12, { g: 0.3 + f * 0.5 }); this.tono(240, 620 + f * 300, 0.16, { en: 0.03, g: 0.1 + f * 0.14, tipo: 'triangle' }); this.soplo(500, 0.09, { g: 0.2 + f * 0.3 }); },
+      'coger-pelota': () => this.tono(500, 820, 0.09, { g: 0.2 }), 'dar-pelota': () => { this.tono(260, 130, 0.09, { g: 0.45 }); this.soplo(1300, 0.05, { g: 0.2 }); }, bote: () => this.tono(330, 150, 0.09, { g: 0.12 + f * 0.35 }),
+      menu: () => this.tono(520, 660, 0.06, { g: 0.12 }), papelera: () => metal(0.2), metal: () => metal(0.25 + f * 0.4), tapa: () => metal(0.18),
+      'basura-vuela': () => { metal(0.7); this.tono(130, 48, 0.2, { g: 0.7 }); papel(6, 0.05); }, 'basura-aplasta': () => { this.tono(110, 38, 0.3, { g: 0.9 }); metal(0.6); papel(6, 0.05); }, 'basura-vuelca': () => { this.soplo(600, 0.2, { g: 0.3 }); papel(10, 0.2); },
+      'basura-escarba': () => { metal(0.35); papel(19, 0.05); }, 'basura-sopla': () => { metal(0.3); for (let i = 0; i < 7; i++) this.soplo(800, 0.15, { en: 0.15 + i * 0.22, g: 0.45 }); papel(12, 0.2); }, 'basura-muerde': () => { metal(0.5); for (let i = 1; i < 8; i++) metal(0.2, i * 0.17); papel(14, 0.1); },
+    }[id];
+    s?.(); return !!s;
+  }
+  tocar(id, especie, f) {
+    if (!this.activo || this.objeto(id, f)) return;
     if (this.grabacion(id, especie)) return;
     const tipoVoz = especie?.rasgos?.voz;
     if (tipoVoz) {

@@ -180,7 +180,7 @@ class Pintor {
     g.uniform1f(this.u.paso, d.paso); g.uniform2f(this.u.incl, CT, ST); g.uniform1ui(this.u.fijos, d.materiales.reduce((a, m, i) => a | (FIJOS.includes(m) ? 1 << i : 0), 0) >>> 0);
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); this.colorDe = null;
   }
-  pintar(ctx, F, mundo, op, cerrados) {
+  pintar(ctx, F, mundo, op, cerrados, libre) {
     const g = this.gl, u = this.u, m = ctx.getTransform(), k = m.a, C = op.especie.colores;
     // Caja en píxeles enteros para que la copia no emborrone
     const x0 = Math.floor(m.e - 78 * k), y0 = Math.floor(m.f - 128 * k), w = Math.ceil(156 * k) + 1, h = Math.ceil(168 * k) + 1;
@@ -195,7 +195,7 @@ class Pintor {
     const pasa = (color, ancho, z) => { g.uniform4f(u.plano, ...(color ? [...rgb(color), 1] : [0, 0, 0, 0])); g.uniform2f(u.borde, ancho, z); g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_SHORT, 0); };
     if (op.contorno) { g.depthMask(false); pasa(op.contorno, TINTA + (op.grosor ?? 2.2) * 0.75, 0); g.depthMask(true); }
     g.enable(g.CULL_FACE); g.cullFace(g.FRONT); pasa(C.borde, Math.max(TINTA, 0.9 / k), 0.004); g.cullFace(g.BACK); pasa(null, 0, 0); g.disable(g.CULL_FACE);
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.lienzo, x0, y0); ctx.restore();
+    ctx.save(); if (libre) { libre(ctx); ctx.imageSmoothingQuality = 'high'; ctx.transform(1 / k, 0, 0, 1 / k, -m.e / k, -m.f / k); } else ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.lienzo, x0, y0); ctx.restore();
   }
 }
 const TINTA = 0.55; // grosor de la línea oscura

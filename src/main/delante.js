@@ -3,9 +3,9 @@ const DESCANSO = 3000, INTENTOS = 5, VENTANA = 1500;
 
 class Delante {
   constructor(win, ahora = Date.now) { this.win = win; this.ahora = ahora; this.vistas = new Map(); }
-  /** `propias`: [{ h, subir() }] */
-  revisar(propias) {
-    const t = this.ahora(), nuestras = propias.map((p) => p.h);
+  /** `propias`: [{ h, subir() }]; `otras`: ventanas nuestras que sí pueden ir por delante, como el menú. */
+  revisar(propias, otras = []) {
+    const t = this.ahora(), nuestras = [...propias.map((p) => p.h), ...otras];
     for (const [h, v] of this.vistas) if (t > v.hasta && t - v.desde > VENTANA) this.vistas.delete(h);
     for (const p of propias) {
       const tapan = this.win.porEncima(p.h, nuestras).filter((h) => !(this.vistas.get(h)?.hasta > t));

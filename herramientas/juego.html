@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id=c></canvas><script type=module>
+// Tiras de fotogramas al cogerla, lanzarla, vaciar la papelera o jugar: juego.html?id=shiba&que=papelera (colgada, lanzar, pelota)
+import {dibujar} from '../src/motor/rig.mjs'; import {pintor} from '../src/motor/malla.mjs'; import {Controlador} from '../src/motor/controlador.mjs'; import {Polvo,dibujarPolvo} from '../src/motor/polvo.mjs'; import {dibujarCosas} from '../src/motor/cosas.mjs'; import {DE_SERIE} from '../src/mascotas/especies.mjs';
+const Q=new URLSearchParams(location.search),E=DE_SERIE.find(e=>e.id===(Q.get('id')??'cabrito')),que=Q.get('que')??'papelera',op=+(Q.get('op')??0); while(!pintor(E.malla)) await new Promise(r=>setTimeout(r,50));
+let s=7,fija=false;const ctl=new Controlador({especie:E,permitidos:{iniciativa:false},azar:()=>que==="papelera"&&fija?op*.99:(s=(s*16807)%2147483647)/2147483647});
+const po=new Polvo(),L={x:0,y:0,w:700,h:420,suelo:400}; ctl.limites=L;ctl.monitores=[L];ctl.mover(430,300);const dt=1/60,F=[];let t=0;
+const pasa=(seg,f)=>{for(let i=0;i<seg*60;i++,t+=dt){f?.(i*dt);const d=ctl.paso(dt);po.paso(dt,d,E,ctl.escala);F.push({t,d,cosas:d.cosas,polvo:structuredClone(po.lista),r:{...ctl.raton}})}};
+const coge=()=>{const B=ctl.S.bulto(E);ctl.mover(ctl.x,ctl.y-B.centro-8);ctl.presa={...ctl.raton,t:0};pasa(.25)};
+pasa(.6);F.length=0;t=0;let cada=+(Q.get('cada')??5),desde=+(Q.get('desde')??0);
+if(que==='colgada'){coge();const x=ctl.raton.x;pasa(.5);pasa(1.6,u=>ctl.mover(x+Math.sin(u*9)*110,180))}
+if(que==='lanzar'){coge();const x=ctl.raton.x;pasa(.35,u=>ctl.mover(x-90+u*0,230));pasa(.12,u=>ctl.mover(x-90+u*1900,230-u*900));ctl.soltar(1);pasa(4.4)}
+if(que==='posar'){coge();pasa(.4,()=>ctl.mover(300,220));ctl.soltar(1);pasa(1)}
+if(que==='papelera'){fija=true;ctl.vaciar(200,300);fija=false;pasa(5.4)}
+if(que==='pelota'){ctl.mover(430,200);ctl.pelota();pasa(6)}
+const e=+(Q.get('e')??1),X0=+(Q.get('x')??0),Y0=+(Q.get('y')??0),w=+(Q.get('w')??700),h=+(Q.get('h')??420),col=+(Q.get('col')??3),N=F.filter((f,i)=>f.t>=desde&&i%cada===0).slice(0,+(Q.get('n')??12)),x=c.getContext('2d');c.width=w*e*col;c.height=Math.ceil(N.length/col)*h*e;
+N.forEach((f,i)=>{const X=(i%col)*w*e,Y=Math.floor(i/col)*h*e;x.save();x.beginPath();x.rect(X,Y,w*e-3,h*e-3);x.clip();x.fillStyle='#8fa9a6';x.fillRect(X,Y,w*e,h*e);x.setTransform(e,0,0,e,X-X0*e,Y-Y0*e);x.fillStyle='#6f8a87';x.fillRect(0,L.suelo,L.w,99);dibujarPolvo(x,f.polvo);dibujarCosas(x,f.cosas);x.translate(f.d.x,f.d.y);dibujar(x,f.d.pose,{especie:E,contorno:'#fffaf0',grosor:2.2});x.translate(-f.d.x,-f.d.y);x.fillStyle='#d9622b';x.beginPath();x.arc(f.r.x,f.r.y,3,0,7);x.fill();x.setTransform(1,0,0,1,0,0);x.fillStyle='#123';x.font='12px sans-serif';x.fillText(f.t.toFixed(2)+' '+f.d.estado,X+5,Y+14);x.restore()});document.title='ok';
+</script>

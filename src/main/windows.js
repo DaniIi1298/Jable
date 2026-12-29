@@ -22,6 +22,15 @@ function cargar() {
   const GetMonitorInfoW = u.func('int __stdcall GetMonitorInfoW(intptr, _Inout_ INFOMONITOR *)');
   const GetWindowLongW = u.func('int32 __stdcall GetWindowLongW(intptr, int)');
   const GetClassNameW = u.func('int __stdcall GetClassNameW(intptr, void *, int)');
+  const GetWindowThreadProcessId = u.func('uint32 __stdcall GetWindowThreadProcessId(intptr, _Out_ uint32 *)');
+  const IsWindowEnabled = u.func('int __stdcall IsWindowEnabled(intptr)'), GetAsyncKeyState = u.func('int16 __stdcall GetAsyncKeyState(int)');
+  const k = koffi.load('kernel32.dll'), OpenProcess = k.func('intptr __stdcall OpenProcess(uint32, int, uint32)'), CloseHandle = k.func('int __stdcall CloseHandle(intptr)');
+  const QueryFullProcessImageNameW = k.func('int __stdcall QueryFullProcessImageNameW(intptr, uint32, void *, _Inout_ uint32 *)');
+  const PAPELERA = koffi.struct('INFOPAPELERA', { cbSize: 'uint32', tamano: 'int64', elementos: 'int64' });
+  const SHQueryRecycleBinW = koffi.load('shell32.dll').func('int __stdcall SHQueryRecycleBinW(void *, _Inout_ INFOPAPELERA *)');
+  /** ¿Es una ventana del Explorador de archivos (y del escritorio)? */
+  const delExplorador = (h) => { const p = [0]; GetWindowThreadProcessId(h, p); const a = p[0] && OpenProcess(0x1000 /* solo consultar */, 0, p[0]); if (!a) return false; try { const b = Buffer.alloc(1024), n = [512]; return !!QueryFullProcessImageNameW(a, 0, b, n) && /\\explorer\.exe$/i.test(b.toString('utf16le', 0, n[0] * 2)); } finally { CloseHandle(a); } };
+  let vista = { h: 0, si: false };
   const clase = (h) => { const b = Buffer.alloc(256), n = GetClassNameW(h, b, 128); return b.toString('utf16le', 0, n * 2); };
   const info = () => { const i = { cbSize: tam, flags: 0, hCursor: 0, pt: { x: 0, y: 0 } }; return GetCursorInfo(i) ? i : null; };
 
@@ -98,6 +107,18 @@ function cargar() {
       const titulo = (GetWindowLongW(h, -16 /* GWL_STYLE */) & 0xc00000) === 0xc00000, justa = q.l === M.l && q.t === M.t && q.r === M.r && q.b === M.b;
       return !titulo || justa;
     },
+    /** ¿Tiene delante el Explorador una ventana que pide confirmación? */
+    dialogo() {
+      const h = Number(GetForegroundWindow()); if (h === vista.h) return vista.si;
+      const c = h ? clase(h) : '', d = h ? GetWindow(h, 4 /* GW_OWNER */) : 0;
+      vista = { h, si: !!h && c !== 'OperationStatusWindow' && (c === '#32770' || (!!Number(d) && !IsWindowEnabled(d))) && delExplorador(h) }; return vista.si;
+    },
+    /** ¿Se ve el escritorio en todos esos puntos, sin ventanas delante? */
+    escritorio(puntos) { return puntos.every(([x, y]) => { const h = GetAncestor(WindowFromPoint({ x: Math.round(x), y: Math.round(y) }), 2); return !!h && /^(Progman|WorkerW)$/.test(clase(h)); }); },
+    /** Promesa con cuántos elementos hay en la papelera, o null si no se sabe. */
+    papelera() { return new Promise((f) => { const i = { cbSize: koffi.sizeof(PAPELERA), tamano: 0, elementos: 0 }; try { SHQueryRecycleBinW.async(null, i, (e, r) => f(e || r !== 0 ? null : Number(i.elementos))); } catch { f(null); } }); },
+    /** ¿Hay algún botón del ratón pulsado ahora mismo? */
+    boton() { return [1, 2].some((n) => GetAsyncKeyState(n) < 0); },
     ocupado() { const i = info(); return !!i && (i.flags & 1 /* visible */) === 1 && !!Number(i.hCursor) && espera.includes(Number(i.hCursor)); },
   };
 }
