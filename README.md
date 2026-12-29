@@ -1,97 +1,118 @@
 # Jable
 
-![Los seis animales de Jable](docs/animales.png)
+**English** | [Español](README.es.md)
 
-Una mascota que vive en tu escritorio de Windows y sigue al ratón: hubara canaria, cabrito, panda, T-rex, panda rojo o shiba inu.
+![The six animals in Jable](docs/animales.png)
 
-- Camina, corre, derrapa, se sienta y se duerme. Si la dejas sola, se rasca, bosteza o se persigue la cola.
-- Reacciona a los clics, la rueda, el volumen y las sacudidas del ratón. Pásale el ratón despacio por encima para acariciarla.
-- Se esconde con juegos y vídeos a pantalla completa.
-- Se adapta a los hercios de cada monitor y casi no gasta cuando está quieta.
-- Cada animal tiene varios aspectos y colores a tu gusto.
+A pet that lives on your Windows desktop and follows your mouse: Canarian houbara, baby goat, panda, T-rex, red panda or Shiba Inu.
 
-## Descargar
+- It walks, runs, skids, sits down and falls asleep. Leave it alone and it scratches, yawns or chases its tail.
+- It reacts to clicks, the wheel, the volume and mouse shakes. Move the mouse slowly over it to pet it.
+- It hides during full-screen games and videos.
+- It adapts to the refresh rate of each monitor and uses almost no resources when it is still.
+- Every animal has several looks, and you can choose your own colors.
+- In English and Spanish: it uses the Windows language, and you can change it in Settings > General.
 
-En [Releases](https://github.com/DaniIi1298/Jable/releases) hay dos versiones para Windows de 64 bits:
+## Download
 
-- **Jable-instalador**: se instala en tu usuario, sin permisos de administrador, con accesos directos y desinstalador.
-- **Jable-portable**: un único archivo que se abre sin instalar nada.
+[Releases](https://github.com/DaniIi1298/Jable/releases) has two versions for 64-bit Windows:
 
-La app no lleva firma digital, así que Windows puede avisar de que el editor es desconocido. Para abrirla: **Más información > Ejecutar de todas formas**.
+- **Jable-instalador** (installer): installs for your user only, without administrator rights, with shortcuts and an uninstaller.
+- **Jable-portable**: a single file that runs without installing anything.
 
-Se cierra desde el icono junto al reloj (clic derecho, Salir). `Ctrl + Alt + J` la pausa.
+The app is not digitally signed, so Windows may warn you about an unknown publisher. To open it: **More info > Run anyway**.
 
-La app no se conecta a internet. Del teclado solo mira las teclas de volumen y el atajo para pausarla.
+To close it, right-click the icon next to the clock and choose Exit. `Ctrl + Alt + J` pauses it.
 
-## Trabajar con el código
+The app does not connect to the internet. On the keyboard, it only watches the volume keys and the shortcut that pauses it.
 
-Necesitas Node.js 22 o superior.
+## Working with the code
+
+You need Node.js 22 or later.
 
 ```
 npm install
 npm start
 ```
 
-- `npm test`: pruebas.
-- `npm run medir`: mide CPU y memoria del cabrito con un ratón simulado (un minuto y medio).
-- `npm run dist`: crea el instalador y la versión portable en `dist/`.
+- `npm test`: tests.
+- `npm run medir`: measures CPU and memory for the baby goat with a simulated mouse (a minute and a half).
+- `npm run dist`: builds the installer and the portable version in `dist/`.
 
-## Dónde está cada cosa
+The code and its comments are written in Spanish.
 
-| Archivo | Qué hace |
+## Where everything is
+
+| File | What it does |
 |---|---|
-| `src/motor/pose.mjs` | La pose: números que describen el cuerpo |
-| `src/motor/malla.mjs` | Mueve y dibuja las mascotas hechas en Blender |
-| `src/motor/rig.mjs` | Sombra y efectos, y un dibujo 2D de reserva por si el equipo no tiene WebGL |
-| `src/motor/polvo.mjs` | Polvo y marcas de frenada |
-| `src/motor/ritmo.mjs` | Cuántas imágenes por segundo se dibujan en cada monitor |
-| `src/mascotas/mallas/` | Modelos ya convertidos para la app |
-| `modelos/` | Archivos de Blender |
-| `src/motor/clips.mjs` | Animaciones de las aves |
-| `src/motor/clips4.mjs` | Animaciones de los animales de cuatro patas |
-| `src/motor/clipsDino.mjs` | Animaciones del dinosaurio |
-| `src/motor/esqueletos.mjs` | Une cada tipo de cuerpo con sus animaciones |
-| `src/motor/controlador.mjs` | Decide qué hace según el ratón. Los umbrales están en `AJUSTE` |
-| `src/motor/sonidos.mjs` | Reproduce las voces y sintetiza golpes y roces |
-| `src/sonidos/indice.mjs` | Qué grabación suena en cada momento |
-| `src/mascotas/especies.mjs` | Los animales de serie (colores, medidas y rasgos) y la validación de archivos `.jable` |
-| `src/overlay/` | Ventana transparente sobre el escritorio |
-| `src/ajustes/` | Ventana de ajustes |
-| `src/main/` | Electron: ventanas, ratón global, puntero, bandeja y atajo |
-| `herramientas/modelo.html`, `polvo.html` | Hojas para ver las poses y el derrape (sírvelas con un servidor local) |
-| `herramientas/icono.html` | Dibuja el icono de la app |
-| `herramientas/bajar-sonidos.mjs` | Descarga las grabaciones originales, solo para volver a editarlas |
+| `src/motor/pose.mjs` | The pose: numbers that describe the body |
+| `src/motor/malla.mjs` | Moves and draws the pets made in Blender |
+| `src/motor/rig.mjs` | Shadow and effects, plus a fallback 2D drawing for computers without WebGL |
+| `src/motor/polvo.mjs` | Dust and skid marks |
+| `src/motor/ritmo.mjs` | How many frames per second are drawn on each monitor |
+| `src/mascotas/mallas/` | Models already converted for the app |
+| `modelos/` | Blender files |
+| `src/motor/clips.mjs` | Bird animations |
+| `src/motor/clips4.mjs` | Four-legged animal animations |
+| `src/motor/clipsDino.mjs` | Dinosaur animations |
+| `src/motor/esqueletos.mjs` | Links each body type to its animations |
+| `src/motor/controlador.mjs` | Decides what the pet does based on the mouse. The thresholds are in `AJUSTE` |
+| `src/motor/sonidos.mjs` | Plays the voices and synthesizes thumps and rustles |
+| `src/sonidos/indice.mjs` | Which recording plays at each moment |
+| `src/mascotas/especies.mjs` | The built-in animals (colors, measurements and traits) and the validation of `.jable` files |
+| `src/idiomas.mjs` | All the app's texts in Spanish and English |
+| `src/overlay/` | Transparent window over the desktop |
+| `src/ajustes/` | Settings window |
+| `src/main/` | Electron: windows, global mouse, pointer, tray and shortcut |
+| `herramientas/modelo.html`, `polvo.html` | Pages for viewing the poses and the skid (serve them with a local server) |
+| `herramientas/icono.html` | Draws the app icon |
+| `herramientas/bajar-sonidos.mjs` | Downloads the original recordings, only needed to edit them again |
 
-## Mascotas de Blender
+## Blender pets
 
-Tras cambiar un modelo, conviértelo para la app:
+After changing a model, convert it for the app:
 
 ```
 blender -b modelos/cabrito/cabrito.blend -P modelos/exportar.py
 ```
 
-Los huesos deben conservar sus nombres. `modelos/cabrito/cabrito.py` rehace el modelo desde cero y borra lo editado a mano en el `.blend`.
+The bones must keep their names. `modelos/cabrito/cabrito.py` rebuilds the model from scratch and erases anything edited by hand in the `.blend` file.
 
-## Ocultar el puntero
+## Hiding the pointer
 
-`src/main/puntero.js` solo lo oculta si está vivo `guardian.js`, un proceso aparte que lo devuelve cuando la app desaparece.
-Si aun así no volviera, ejecuta `restaurar-puntero.bat`.
+`src/main/puntero.js` only hides it while `guardian.js` is alive. This is a separate process that brings the pointer back when the app disappears.
+If the pointer still does not come back, run `restaurar-puntero.bat`.
 
-## Crear otra mascota
+## Creating another pet
 
-Copia `ejemplo-avutarda-nocturna.jable` (ave) o `ejemplo-shiba-kuro.jable` (cuatro patas), cambia los colores y las proporciones (de 0.6 a 1.5) y suéltalo en la ventana de ajustes.
+Copy `ejemplo-avutarda-nocturna.jable` (bird) or `ejemplo-shiba-kuro.jable` (four legs), change the colors and proportions (from 0.6 to 1.5) and drop it onto the settings window.
 
-`base` dice de qué animal parte: `hubara`, `panda`, `cabrito`, `panda-rojo`, `shiba` o `t-rex`. Lo que no pongas se hereda de él.
-Los nombres de colores y proporciones de cada animal están en `src/mascotas/especies.mjs`.
+The field names are in Spanish and must stay that way:
 
-## Decisiones que conviene recordar
+| Field | Meaning |
+|---|---|
+| `formato` | File format, always `1` |
+| `id` | Unique identifier: lowercase letters, numbers and hyphens |
+| `nombre` | The name shown in the app, up to 40 characters |
+| `base` | The animal it starts from: `hubara`, `panda`, `cabrito` (baby goat), `panda-rojo` (red panda), `shiba` or `t-rex`. If omitted, `hubara` |
+| `colores` | Colors, as `#rrggbb` |
+| `proporciones` | Proportions |
 
-- Alt+Tab, Inicio y Buscar están en una capa de Windows inalcanzable para una app normal. Mientras están abiertos se muestra el puntero de Windows.
-- La mascota no sale en capturas ni al compartir pantalla, salvo que se cambie en Ajustes > General.
-- Los ajustes y las mascotas añadidas se guardan en `%APPDATA%\jable`.
-- Los tiempos y velocidades de todo lo que hace están en `AJUSTE`, en `src/motor/controlador.mjs`.
-- La hubara no usa grabaciones: su voz se sintetiza en la app.
+Anything you leave out is inherited from the base animal.
+The color and proportion names for each animal are in `src/mascotas/especies.mjs`.
 
-## Créditos
+## Languages
 
-Los sonidos y sus licencias están en [CREDITOS-SONIDOS.md](CREDITOS-SONIDOS.md).
+The texts are in `src/idiomas.mjs`, and `npm test` fails if a language is missing any of them. Pets you add keep the name in their file.
+
+## Decisions worth remembering
+
+- Alt+Tab, Start and Search live in a Windows layer that a normal app cannot reach. While they are open, the Windows pointer is shown.
+- The pet does not appear in screenshots or screen sharing unless you change it in Settings > General.
+- Settings and added pets are stored in `%APPDATA%\jable`.
+- The timings and speeds of everything it does are in `AJUSTE`, in `src/motor/controlador.mjs`.
+- The houbara does not use recordings: its voice is synthesized in the app.
+
+## Credits
+
+The sounds and their licenses are listed in [SOUND-CREDITS.md](SOUND-CREDITS.md).

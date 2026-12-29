@@ -3,31 +3,33 @@ import { Controlador } from '../motor/controlador.mjs';
 import { dibujarMarca } from '../motor/marca.mjs';
 import { Polvo, dibujarPolvo } from '../motor/polvo.mjs';
 import { Ritmo, ritmoDe } from '../motor/ritmo.mjs';
+import { texto, palabra, nombreAnimal, nombreGesto, nombreEntrada } from '../idiomas.mjs';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-// Cómo se llama cada gesto según el cuerpo del animal
-const NOMBRES = {
-  ave: { picotazo: 'Picotazo', aletazo: 'Aletazo', canto: 'Canto', cortejo: 'Cortejo', arrastre: 'tira de ello', bola: 'se hace bola' },
-  cuadrupedo: { picotazo: 'Zarpazo', aletazo: 'Se sacude', canto: 'Voz', cortejo: 'Gracia', arrastre: 'muerde y tira', bola: 'se hace bola' },
-  dino: { picotazo: 'Mordisco', aletazo: 'Coletazo', salto: 'Pisotón', canto: 'Rugido', cortejo: 'Gracia', arrastre: 'muerde y tira', bola: 'se hace bola' },
-};
-const GRACIAS = { bracitos: 'Aplaude', voltereta: 'Volteretas', brincos: 'Brincos', erguido: 'Se yergue', reverencia: 'A jugar' };
 const ACCIONES = ['picotazo', 'aletazo', 'salto', 'canto', 'rodar', 'cortejo', 'caida', 'propio'];
-const GESTOS = [['clic', 'Clic', 'picotazo'], ['clicDerecho', 'Clic derecho', 'aletazo'], ['clicCentral', 'Clic central', 'salto'], ['arrastre', 'Arrastrar', 'arrastre'], ['rueda', 'Rueda', 'bola'], ['volumen', 'Tecla volumen', 'canto'], ['sacudidaSuave', 'Sacudir', 'cortejo'], ['sacudidaFuerte', 'Sacudir fuerte', 'cae'], ['carga', 'PC ocupado', 'espera'], ['dormir', 'Quieto', 'se duerme'], ['iniciativa', 'Por su cuenta', 'hace gestos'], ['caricias', 'Pasar el ratón despacio por encima', 'se deja acariciar']];
-const nombre = (id) => { const e = A.pintada; if (id === 'cortejo' && e.rasgos) return GRACIAS[e.rasgos.gracia]; return NOMBRES[e.cuerpo][id] ?? { salto: 'Salto', rodar: 'Rodar', caida: 'Caída', propio: 'Por su cuenta' }[id] ?? id; };
+// Cada entrada y lo que provoca
+const GESTOS = [['clic', 'picotazo'], ['clicDerecho', 'aletazo'], ['clicCentral', 'salto'], ['arrastre', 'arrastre'], ['rueda', 'bola'], ['volumen', 'canto'], ['sacudidaSuave', 'cortejo'], ['sacudidaFuerte', 'cae'], ['carga', 'espera'], ['dormir', 'duerme'], ['iniciativa', 'gestos'], ['caricias', 'acariciar']];
 
-let P = null, A = null, montado = null;
+let P = null, A = null, montado = null, idioma = null;
+const t = (clave, datos) => texto(idioma, clave, datos), nombre = (id) => nombreGesto(idioma, A.pintada, id);
 const cambia = (c) => jable.cambiar(c);
 
 // ---- controles ----
 for (const id of ACCIONES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.accion = id; b.onclick = () => { id === 'rodar' ? [1, 1, 1].forEach((d) => ctl.rueda(d)) : id === 'propio' ? ctl.gestoPropio() : ctl.lanzar(id); jable.probar(id); }; $('#acciones').append(b); }
 for (const [k] of GESTOS) { const l = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input'); l.className = 'fila'; i.type = 'checkbox'; i.dataset.gesto = k; i.onchange = () => cambia({ gestos: { ...A.gestos, [k]: i.checked } }); l.append(s, i); $('#gestos').append(l); }
-/** Colores y nombres propios del animal elegido; solo se rehace al cambiar de animal. */
+/** Pone en su idioma los textos fijos de la ventana. */
+function traducir() {
+  document.documentElement.lang = idioma;
+  for (const e of $$('[data-t]')) e.textContent = t(e.dataset.t);
+  for (const e of $$('[data-t-aria]')) e.setAttribute('aria-label', t(e.dataset.tAria));
+  $('#aviso').textContent = '';
+}
+/** Colores y nombres propios del animal elegido; solo se rehace al cambiar de animal o de idioma. */
 function montarAnimal(m) {
-  $('#plumajes').replaceChildren(...m.variantes.map(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = n; b.setAttribute('aria-label', n); b.dataset.c = JSON.stringify(c); b.onclick = () => cambia({ colores: c }); return b; }));
-  $('#colores').replaceChildren(...m.editables.map(([k, n]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'color'; i.dataset.color = k; i.oninput = () => cambia({ colores: { ...A.colores, [k]: i.value } }); l.append(i, n); return l; }));
+  $('#plumajes').replaceChildren(...m.variantes.map(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = palabra(idioma, n); b.setAttribute('aria-label', b.title); b.dataset.c = JSON.stringify(c); b.onclick = () => cambia({ colores: c }); return b; }));
+  $('#colores').replaceChildren(...m.editables.map(([k, n]) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'color'; i.dataset.color = k; i.oninput = () => cambia({ colores: { ...A.colores, [k]: i.value } }); l.append(i, palabra(idioma, n)); return l; }));
   for (const b of $$('[data-accion]')) b.textContent = nombre(b.dataset.accion);
-  $$('#gestos span').forEach((s, i) => { s.textContent = `${GESTOS[i][1]}: ${nombre(GESTOS[i][2]).toLowerCase()}`; });
+  $$('#gestos span').forEach((s, i) => { const [k, r] = GESTOS[i]; s.textContent = `${nombreEntrada(idioma, k)}: ${nombre(r).toLowerCase()}`; });
   ctl.poner(m);
 }
 for (const i of $$('input[data-k]')) i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', () => cambia({ [i.dataset.k]: i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value }));
@@ -35,11 +37,12 @@ for (const g of $$('.opciones')) for (const b of g.children) b.onclick = () => c
 $('#mascota').onchange = (e) => cambia({ mascota: e.target.value, colores: {} });
 $('#conContorno').onchange = (e) => cambia({ contorno: e.target.checked ? $('#contorno').value : null });
 $('#contorno').oninput = (e) => cambia({ contorno: e.target.value });
+$('#idioma').onchange = (e) => cambia({ idioma: e.target.value });
 $('#pausa').onclick = () => cambia({ activa: !A.activa });
 
-const nombreAtajo = (a) => a.replace('CommandOrControl', 'Ctrl').replaceAll('+', ' + ') || 'Sin atajo';
+const nombreAtajo = (a) => a.replace('CommandOrControl', 'Ctrl').replaceAll('+', ' + ') || t('sinAtajo');
 const at = $('#atajo'); let oye = false;
-at.onclick = () => { oye = !oye; at.classList.toggle('oye', oye); at.textContent = oye ? 'Pulsa las teclas…' : nombreAtajo(A.atajo); };
+at.onclick = () => { oye = !oye; at.classList.toggle('oye', oye); at.textContent = oye ? t('pulsaTeclas') : nombreAtajo(A.atajo); };
 addEventListener('keydown', (e) => {
   if (!oye) return; e.preventDefault();
   if (e.key === 'Escape') return at.onclick();
@@ -48,7 +51,7 @@ addEventListener('keydown', (e) => {
   oye = false; at.classList.remove('oye'); cambia({ atajo: v }); if (v === A.atajo) at.textContent = nombreAtajo(v);
 });
 
-async function anadir(f) { if (!f) return; const r = await jable.anadir(await f.text()), a = $('#aviso'); a.className = 'aviso' + (r.ok ? '' : ' mal'); a.textContent = r.ok ? `${r.nombre} ya está en tu escritorio.` : r.error; }
+async function anadir(f) { if (!f) return; const r = await jable.anadir(await f.text()), a = $('#aviso'); a.className = 'aviso' + (r.ok ? '' : ' mal'); a.textContent = r.ok ? t('anadida', { nombre: r.nombre }) : r.error; }
 $('#elegir').onclick = () => $('#archivo').click();
 $('#archivo').onchange = (e) => { anadir(e.target.files[0]); e.target.value = ''; };
 addEventListener('dragover', (e) => { e.preventDefault(); $('#soltar').classList.add('encima'); });
@@ -58,18 +61,20 @@ addEventListener('drop', (e) => { e.preventDefault(); $('#soltar').classList.rem
 function recibir(p) {
   P = p; A = p.ajustes; const m = p.mascotas.find((x) => x.id === A.mascota) ?? p.mascotas[0];
   A.pintada = { ...m, colores: { ...m.colores, ...A.colores } };
+  if (idioma !== p.idioma) { idioma = p.idioma; montado = null; traducir(); }
   if (montado !== m.id) { montado = m.id; montarAnimal(m); }
-  $('#mascota').replaceChildren(...p.mascotas.map((x) => new Option(x.nombre, x.id, false, x.id === m.id)));
+  $('#idioma').value = A.idioma;
+  $('#mascota').replaceChildren(...p.mascotas.map((x) => new Option(nombreAnimal(idioma, x), x.id, false, x.id === m.id)));
   for (const b of $$('#plumajes button')) { const c = JSON.parse(b.dataset.c), t = { ...m.colores, ...c }; b.style.background = `linear-gradient(135deg, ${t[m.editables[0][0]]} 50%, ${t.cuello ?? t[m.editables[1][0]]} 50%)`; b.setAttribute('aria-pressed', b.dataset.c === JSON.stringify(A.colores)); }
   for (const i of $$('[data-color]')) i.value = A.pintada.colores[i.dataset.color];
-  for (const i of $$('input[data-k]')) { const v = A[i.dataset.k]; if (i.type === 'checkbox') i.checked = v; else { i.value = v; const o = i.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = Math.round(v * 100) + ' %'; } }
+  for (const i of $$('input[data-k]')) { const v = A[i.dataset.k]; if (i.type === 'checkbox') i.checked = v; else { i.value = v; const o = i.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = t('porcentaje', { n: Math.round(v * 100) }); } }
   for (const g of $$('.opciones')) for (const b of g.children) b.setAttribute('aria-pressed', A[g.dataset.k] === b.dataset.v);
   for (const i of $$('[data-gesto]')) i.checked = A.gestos[i.dataset.gesto] !== false;
   $('#conContorno').checked = !!A.contorno; if (A.contorno) $('#contorno').value = A.contorno; $('#contorno').disabled = !A.contorno;
-  $('[data-v=sustituir]').disabled = !p.puedeOcultar; if (!p.puedeOcultar) $('#notaPuntero').textContent = 'Sustituir el puntero solo está disponible en Windows.';
-  const hz = [...new Set(p.monitores.map((m) => m.hz).filter(Boolean))]; $('#notaHz').textContent = hz.length ? `Monitores detectados: ${hz.map((h) => `${Math.round(h)} Hz (dibuja a ${Math.round(ritmoDe(h, p.ahorro).activa)} imágenes por segundo)`).join(' y ')}.${p.ahorro ? ' Ahora gasta menos porque estás con batería.' : ''}` : '';
+  $('[data-v=sustituir]').disabled = !p.puedeOcultar; $('#notaPuntero').textContent = t(p.puedeOcultar ? 'notaPuntero' : 'soloWindows');
+  const hz = [...new Set(p.monitores.map((m) => m.hz).filter(Boolean))]; $('#notaHz').textContent = hz.length ? t('monitores', { lista: hz.map((h) => t('monitor', { hz: Math.round(h), n: Math.round(ritmoDe(h, p.ahorro).activa) })).join(t('y')) }) + (p.ahorro ? t('conBateria') : '') : '';
   $('#notaGestos').hidden = p.gestosGlobales; $('#notaAtajo').hidden = p.atajoOk; if (!oye) at.textContent = nombreAtajo(A.atajo);
-  $('#pausa').textContent = A.activa ? 'Pausar' : 'Reanudar'; $('#pausa').setAttribute('aria-pressed', !A.activa); $('#version').textContent = p.version;
+  $('#pausa').textContent = t(A.activa ? 'pausar' : 'reanudar'); $('#pausa').setAttribute('aria-pressed', !A.activa); $('#version').textContent = p.version;
 }
 jable.oir('paquete', recibir); jable.paquete().then(recibir);
 

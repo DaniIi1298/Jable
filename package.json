@@ -1,8 +1,8 @@
 {
   "name": "jable",
   "productName": "Jable",
-  "version": "1.0.0",
-  "description": "Una mascota de escritorio para Windows que sigue al ratón: hubara canaria, panda, cabrito, panda rojo, shiba inu o T-rex",
+  "version": "1.1.0",
+  "description": "A desktop pet that follows your mouse / Una mascota de escritorio que sigue al ratón",
   "main": "src/main/main.js",
   "author": "DaniIi1298",
   "license": "UNLICENSED",
@@ -31,7 +31,8 @@
       "!**/node_modules/uiohook-napi/{libuiohook,src}/**",
       "build/icon.png",
       "package.json",
-      "CREDITOS-SONIDOS.md"
+      "CREDITOS-SONIDOS.md",
+      "SOUND-CREDITS.md"
     ],
     "asarUnpack": [
       "**/*.node"
@@ -75,8 +76,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Jable",
       "installerLanguages": [
-        "es_ES",
-        "en_US"
+        "en_US",
+        "es_ES"
       ],
       "language": "3082",
       "include": "build/installer.nsh"

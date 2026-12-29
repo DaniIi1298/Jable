@@ -1,4 +1,7 @@
 // Una mascota es un archivo de datos: colores y proporciones. Nunca contiene código.
+// Los nombres están en español; su traducción, en src/idiomas.mjs.
+import { fallo } from '../idiomas.mjs';
+
 export const HUBARA = {
   formato: 1,
   id: 'hubara',
@@ -78,21 +81,21 @@ const COLOR = /^#[0-9a-f]{6}$/i;
 
 /** Valida un archivo .jable. Devuelve una mascota limpia o lanza un error legible. */
 export function validarMascota(d) {
-  if (!d || typeof d !== 'object' || d.formato !== 1) throw new Error('El archivo no es una mascota de Jable (falta "formato": 1).');
-  if (typeof d.id !== 'string' || !/^[a-z0-9-]{2,40}$/.test(d.id)) throw new Error('El "id" solo puede llevar minúsculas, números y guiones.');
-  if (DE_SERIE.some((e) => e.id === d.id)) throw new Error(`El id "${d.id}" está reservado.`);
+  if (!d || typeof d !== 'object' || d.formato !== 1) throw fallo('errFormato');
+  if (typeof d.id !== 'string' || !/^[a-z0-9-]{2,40}$/.test(d.id)) throw fallo('errId');
+  if (DE_SERIE.some((e) => e.id === d.id)) throw fallo('errReservado', { id: d.id });
   const B = DE_SERIE.find((e) => e.id === (d.base ?? 'hubara'));
-  if (!B) throw new Error(`La "base" debe ser una de estas: ${DE_SERIE.map((e) => e.id).join(', ')}.`);
-  if (typeof d.nombre !== 'string' || !d.nombre.trim() || d.nombre.length > 40) throw new Error('Falta el "nombre" o tiene más de 40 caracteres.');
+  if (!B) throw fallo('errBase', { lista: DE_SERIE.map((e) => e.id).join(', ') });
+  if (typeof d.nombre !== 'string' || !d.nombre.trim() || d.nombre.length > 40) throw fallo('errNombre');
   const m = { ...B, id: d.id, nombre: d.nombre.trim(), base: B.id, variantes: [['Original', {}]], colores: {}, proporciones: {} };
   for (const k in B.colores) {
     const v = d.colores?.[k] ?? B.colores[k];
-    if (typeof v !== 'string' || !COLOR.test(v)) throw new Error(`El color "${k}" debe tener la forma #rrggbb.`);
+    if (typeof v !== 'string' || !COLOR.test(v)) throw fallo('errColor', { k });
     m.colores[k] = v;
   }
   for (const k in B.proporciones) {
     const v = d.proporciones?.[k] ?? 1;
-    if (typeof v !== 'number' || !(v >= 0.6 && v <= 1.5)) throw new Error(`La proporción "${k}" debe estar entre 0.6 y 1.5.`);
+    if (typeof v !== 'number' || !(v >= 0.6 && v <= 1.5)) throw fallo('errProporcion', { k });
     m.proporciones[k] = v;
   }
   return m;

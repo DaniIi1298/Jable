@@ -1,5 +1,6 @@
 const { app, session, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, globalShortcut, powerMonitor } = require('electron');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { Ajustes } = require('./ajustes.js');
 const { Mascotas } = require('./mascotas.js');
 const { Puntero } = require('./puntero.js');
@@ -20,6 +21,8 @@ const MIDE = !app.isPackaged && process.argv.includes('--medir'); // npm run med
 let capas = []; // una ventana transparente por monitor; la que manda calcula, las demás solo dibujan
 const completa = new Completa(); // monitores con un juego o un vídeo a pantalla completa
 let bateria = false, ocupado = false;
+let I; // src/idiomas.mjs
+const idioma = () => I.resolver(ajustes.datos.idioma, app.getPreferredSystemLanguages());
 
 const estado = () => ({ ...ajustes.datos, ahorro: bateria && ajustes.datos.ahorroBateria, especie: mascotas.buscar(ajustes.datos.mascota) });
 const paraCapas = (canal, ...a) => { for (const c of capas) if (!c.v.isDestroyed()) c.v.webContents.send(canal, ...a); };
@@ -131,7 +134,7 @@ function aplicar(antes = {}) {
   paraCapas('ajustes', estado()); menuBandeja(); mandarRaton(true);
 }
 function cambiar(c) { const antes = ajustes.datos; ajustes.cambiar(c); aplicar(antes); avisarAjustes(); }
-const paquete = () => ({ ahorro: bateria && ajustes.datos.ahorroBateria, ajustes: ajustes.datos, mascotas: mascotas.lista, version: app.getVersion(), monitores: capas.map((c) => ({ hz: c.hz, principal: c === capas[0] })), puedeOcultar: puntero.disponible, gestosGlobales: raton?.ok ?? false, atajoOk });
+const paquete = () => ({ idioma: idioma(), ahorro: bateria && ajustes.datos.ahorroBateria, ajustes: ajustes.datos, mascotas: mascotas.lista, version: app.getVersion(), monitores: capas.map((c) => ({ hz: c.hz, principal: c === capas[0] })), puedeOcultar: puntero.disponible, gestosGlobales: raton?.ok ?? false, atajoOk });
 const avisarAjustes = () => { if (ventanaAjustes && !ventanaAjustes.isDestroyed()) ventanaAjustes.webContents.send('paquete', paquete()); };
 
 function abrirAjustes() {
@@ -142,12 +145,12 @@ function abrirAjustes() {
 }
 function menuBandeja() {
   if (!bandeja) return;
-  const d = ajustes.datos;
-  bandeja.setToolTip(d.activa ? 'Jable' : 'Jable (en pausa)');
+  const d = ajustes.datos, l = idioma(), t = (clave) => I.texto(l, clave);
+  bandeja.setToolTip(d.activa ? 'Jable' : t('enPausa'));
   bandeja.setContextMenu(Menu.buildFromTemplate([
-    { label: d.activa ? 'Pausar' : 'Reanudar', click: () => cambiar({ activa: !d.activa }) },
-    { label: 'Sonido', type: 'checkbox', checked: d.sonido, click: () => cambiar({ sonido: !d.sonido }) },
-    { label: 'Ajustes…', click: abrirAjustes }, { type: 'separator' }, { label: 'Salir', click: () => app.quit() },
+    { label: t(d.activa ? 'pausar' : 'reanudar'), click: () => cambiar({ activa: !d.activa }) },
+    { label: t('sonido'), type: 'checkbox', checked: d.sonido, click: () => cambiar({ sonido: !d.sonido }) },
+    { label: t('abrirAjustes'), click: abrirAjustes }, { type: 'separator' }, { label: t('salir'), click: () => app.quit() },
   ]));
 }
 
@@ -160,6 +163,7 @@ app.on('will-quit', () => { globalShortcut.unregisterAll(); raton?.parar(); punt
 
 app.whenReady().then(async () => {
   session.defaultSession.setSpellCheckerLanguages?.([]); session.defaultSession.setSpellCheckerEnabled(false);
+  I = await import(pathToFileURL(path.join(__dirname, '../idiomas.mjs')).href);
   const dir = app.getPath('userData');
   ajustes = new Ajustes(dir); mascotas = new Mascotas(dir); await mascotas.cargar();
   try { win = require('./windows.js').cargar(); } catch (e) { console.error('Sin funciones de Windows:', e.message); }
@@ -170,7 +174,7 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('paquete', () => paquete());
   ipcMain.on('cambiar', (_e, c) => cambiar(c));
-  ipcMain.handle('anadir', async (_e, texto) => { try { const m = await mascotas.anadir(texto); cambiar({ mascota: m.id, colores: {} }); return { ok: true, nombre: m.nombre }; } catch (e) { return { ok: false, error: e.message }; } });
+  ipcMain.handle('anadir', async (_e, texto) => { try { const m = await mascotas.anadir(texto); cambiar({ mascota: m.id, colores: {} }); return { ok: true, nombre: m.nombre }; } catch (e) { return { ok: false, error: I.textoFallo(idioma(), e) }; } });
   ipcMain.on('dibujo', (e, d) => { capas.forEach((c, i) => { if (!c.v.isDestroyed() && !completa.si.has(i) && c.v.webContents !== e.sender) c.v.webContents.send('dibujo', d); }); });
   // La ventana mide los hercios reales; lo que dice Windows sirve mientras tanto
   ipcMain.on('hz', (e, n) => { const c = capas.find((x) => !x.v.isDestroyed() && x.v.webContents === e.sender); if (c && n > 20 && n < 1000 && Math.round(n) !== Math.round(c.hz)) { c.hz = n; avisarAjustes(); } });

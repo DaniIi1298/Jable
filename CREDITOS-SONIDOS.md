@@ -1,5 +1,7 @@
 # Créditos de los sonidos
 
+[English](SOUND-CREDITS.md) | **Español**
+
 Todos permiten uso comercial. Las licencias CC BY obligan a mantener estos créditos con la app.
 Los clips se han recortado, filtrado y ajustado de volumen.
 

@@ -6,6 +6,7 @@ const DEFECTO = Object.freeze({
   puntero: 'acompanar', marca: 'huella', marcaColor: '#d9622b', marcaTamano: 1,
   sonido: false, volumen: 0.4, gestos: {},
   atajo: 'CommandOrControl+Alt+J', ocultarEnCapturas: true, arrancarConSistema: false, activa: true, ocultarEnCompleta: true, ahorroBateria: true,
+  idioma: 'auto',
 });
 const HEX = /^#[0-9a-f]{6}$/i;
 const num = (a, b) => (v) => typeof v === 'number' && v >= a && v <= b;
@@ -18,6 +19,7 @@ const REGLAS = {
   marcaColor: (v) => HEX.test(v), marcaTamano: num(0.6, 2), sonido: bool, volumen: num(0, 1),
   gestos: (v) => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(bool),
   atajo: (v) => typeof v === 'string' && v.length < 60, ocultarEnCapturas: bool, arrancarConSistema: bool, activa: bool, ocultarEnCompleta: bool, ahorroBateria: bool,
+  idioma: (v) => ['auto', 'es', 'en'].includes(v),
 };
 /** Se queda solo con las claves conocidas y con valores válidos. */
 function limpiar(d) {
