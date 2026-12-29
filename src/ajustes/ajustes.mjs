@@ -32,6 +32,9 @@ function montarAnimal(m) {
   $$('#gestos span').forEach((s, i) => { const [k, r] = GESTOS[i]; s.textContent = `${nombreEntrada(idioma, k)}: ${nombre(r).toLowerCase()}`; });
   ctl.poner(m);
 }
+// La respuesta a cada cambio llega un poco tarde. Si pisara la barra que se está moviendo, daría saltos atrás
+let movida = null, tMovida = 0; const enMano = (i) => i === movida && performance.now() - tMovida < 600;
+for (const i of $$('input[type=range]')) i.addEventListener('input', () => { movida = i; tMovida = performance.now(); });
 for (const i of $$('input[data-k]')) i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', () => cambia({ [i.dataset.k]: i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value }));
 for (const g of $$('.opciones')) for (const b of g.children) b.onclick = () => cambia({ [g.dataset.k]: b.dataset.v });
 $('#mascota').onchange = (e) => cambia({ mascota: e.target.value, colores: {} });
@@ -67,7 +70,7 @@ function recibir(p) {
   $('#mascota').replaceChildren(...p.mascotas.map((x) => new Option(nombreAnimal(idioma, x), x.id, false, x.id === m.id)));
   for (const b of $$('#plumajes button')) { const c = JSON.parse(b.dataset.c), t = { ...m.colores, ...c }; b.style.background = `linear-gradient(135deg, ${t[m.editables[0][0]]} 50%, ${t.cuello ?? t[m.editables[1][0]]} 50%)`; b.setAttribute('aria-pressed', b.dataset.c === JSON.stringify(A.colores)); }
   for (const i of $$('[data-color]')) i.value = A.pintada.colores[i.dataset.color];
-  for (const i of $$('input[data-k]')) { const v = A[i.dataset.k]; if (i.type === 'checkbox') i.checked = v; else { i.value = v; const o = i.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = t('porcentaje', { n: Math.round(v * 100) }); } }
+  for (const i of $$('input[data-k]')) { const v = enMano(i) ? +i.value : A[i.dataset.k]; if (i.type === 'checkbox') i.checked = v; else { if (!enMano(i)) i.value = v; const o = i.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = t('porcentaje', { n: Math.round(v * 100) }); } }
   for (const g of $$('.opciones')) for (const b of g.children) b.setAttribute('aria-pressed', A[g.dataset.k] === b.dataset.v);
   for (const i of $$('[data-gesto]')) i.checked = A.gestos[i.dataset.gesto] !== false;
   $('#conContorno').checked = !!A.contorno; if (A.contorno) $('#contorno').value = A.contorno; $('#contorno').disabled = !A.contorno;

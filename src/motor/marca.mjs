@@ -5,6 +5,8 @@ const HUELLAS = {
   zarpa: [[0, 3.3, 2.2, 3.3, -0.1], [5.4, 3.7, 2.2, 3.3, 0.15], [-4.7, 7.2, 2, 2.9, -0.45], [9.9, 8, 2, 2.9, 0.5], [2.6, 11.6, 5, 4, 0]],
   pezuna: [[0, 6, 2.5, 6, 0.1], [6, 6, 2.5, 6, -0.1]],
 };
+/** Hasta dónde llega la marca más grande desde el punto del clic, a tamaño 1. */
+export const ALCANCE = 20;
 export function dibujarMarca(ctx, tipo, color, k = 1, especie = null) {
   if (tipo === 'ninguna') return;
   ctx.save(); ctx.scale(k, k); ctx.lineCap = ctx.lineJoin = 'round';

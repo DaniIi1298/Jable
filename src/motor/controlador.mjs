@@ -278,7 +278,7 @@ export class Controlador {
     dt = Math.min(dt, 0.05); this.t += dt; this.tEstado += dt; this.quieto += dt; this.tMezcla += dt;
     if (this.x === null) return null;
     if (this.presa && (this.presa.t += dt) > AJUSTE.coger.espera) this.coger();
-    for (const [id, f] of this.cosas.paso(dt, this.raton)) this.alEvento(id, f);
+    this.cosas.medirPelota(this.escala); for (const [id, f] of this.cosas.paso(dt, this.raton)) this.alEvento(id, f);
     const cosas = this.cosas.lista();
     if (this.libre) return { ...this.pasoLibre(dt), cosas };
     this.notarMimos(dt); this.meta = null;

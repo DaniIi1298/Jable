@@ -14,6 +14,8 @@ export class Cosas {
   // ---- pelota ----
   sacarPelota(x, y, e, L) { this.pelota = { c: 'pelota', x, y, r: PELOTA.radio * e, vx: (this.azar() < 0.5 ? -1 : 1) * 160, vy: -420, ang: 0, L, mano: false, parada: false, hist: [], bote: 0 }; }
   guardarPelota() { this.pelota = null; }
+  /** La pelota crece y encoge con la mascota. */
+  medirPelota(e) { const p = this.pelota, r = PELOTA.radio * e; if (p && p.r !== r) { p.r = r; p.parada = false; } }
   sobrePelota(x, y) { const p = this.pelota; return !!p && hypot(x - p.x, y - p.y) < p.r * 1.35 + 3; }
   cogerPelota() { const p = this.pelota; p.mano = true; p.parada = false; p.hist = []; }
   /** Suelta la pelota con la velocidad de la mano. */

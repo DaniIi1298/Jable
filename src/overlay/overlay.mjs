@@ -1,7 +1,7 @@
 import { dibujar } from '../motor/rig.mjs';
 import { Controlador } from '../motor/controlador.mjs';
 import { Sonidos } from '../motor/sonidos.mjs';
-import { dibujarMarca } from '../motor/marca.mjs';
+import { dibujarMarca, ALCANCE } from '../motor/marca.mjs';
 import { Polvo, dibujarPolvo } from '../motor/polvo.mjs';
 import { cajaCosas, dibujarCosas } from '../motor/cosas.mjs';
 import { Ritmo, ritmoDe, medirHz } from '../motor/ritmo.mjs';
@@ -11,21 +11,26 @@ const lienzo = document.getElementById('mascota'), ctx = lienzo.getContext('2d')
 const lMarca = document.getElementById('marca'), cMarca = lMarca.getContext('2d');
 const lPolvo = document.getElementById('polvo'), cPolvo = lPolvo.getContext('2d'), polvo = new Polvo();
 const lCosas = document.getElementById('cosas'), cCosas = lCosas.getContext('2d');
-let A = null, capa = null, ultimo = null;
+let A = null, capa = null, ultimo = null, visto = null; // `visto`: lo último que se ha dibujado
 const son = new Sonidos();
 const ctl = new Controlador({ alEvento: (id, f) => { if (!capa?.lider) return; if (id === 'menu') { ctl.menu = true; jable.menu({ pelota: !!ctl.cosas.pelota, siesta: ctl.siesta }); } son.tocar(id, ctl.especie, f); } });
 
 function dimensionar() {
   if (!A) return;
   const e = A.tamano, r = devicePixelRatio, w = MEDIO * 2 * e, h = (ARRIBA + ABAJO) * e;
-  lienzo.width = Math.ceil(w * r); lienzo.height = Math.ceil(h * r); lienzo.style.width = w + 'px'; lienzo.style.height = h + 'px';
-  lMarca.width = lMarca.height = Math.ceil(48 * r); lMarca.style.width = lMarca.style.height = '48px';
-  cMarca.setTransform(r, 0, 0, r, 24 * r, 24 * r); cMarca.clearRect(-24, -24, 48, 48);
+  // Cambiar el tamaño de un lienzo lo borra: solo se hace si de verdad cambia
+  const W = Math.ceil(w * r), H = Math.ceil(h * r); if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; } lienzo.style.width = w + 'px'; lienzo.style.height = h + 'px';
+  // El lienzo de la marca crece con ella, y el margen deja su centro en el punto del clic
+  const m = Math.ceil(ALCANCE * A.marcaTamano); lMarca.width = lMarca.height = Math.ceil(2 * m * r); lMarca.style.width = lMarca.style.height = 2 * m + 'px'; lMarca.style.margin = `${-m}px`;
+  cMarca.setTransform(r, 0, 0, r, m * r, m * r); cMarca.clearRect(-m, -m, 2 * m, 2 * m);
   dibujarMarca(cMarca, A.marca, A.marcaColor, A.marcaTamano, A.especie);
 }
 jable.oir('ajustes', (a) => {
-  A = a; ctl.poner(a.especie); ctl.escala = a.tamano; ctl.permitidos = a.gestos; son.ajustar(a);
-  A.pintada = { ...a.especie, colores: { ...a.especie.colores, ...a.colores } }; dimensionar(); repinta = true; if (!a.activa) soltarTodo(); despierta();
+  const cuerpo = A?.especie.cuerpo; A = a; ctl.poner(a.especie); ctl.escala = a.tamano; ctl.permitidos = a.gestos; son.ajustar(a);
+  A.pintada = { ...a.especie, colores: { ...a.especie.colores, ...a.colores } }; dimensionar(); repinta = true;
+  // Se rehace en el acto: al arrastrar el tamaño o un color, esperar al próximo dibujo la hacía desaparecer. Si no se veía, no hay nada que rehacer
+  if (visto && lienzo.style.visibility === 'visible') { if (cuerpo === a.especie.cuerpo) pintar(visto); else lienzo.style.visibility = 'hidden'; }
+  if (!a.activa) soltarTodo(); despierta();
 });
 /** Suelta lo que tuviera en la mano, por si el aviso del ratón no llega. */
 function soltarTodo() { ctl.presa = null; ctl.pideMenu = false; ctl.menu = false; ctl.soltar(1); atrapa(); }
@@ -36,7 +41,7 @@ jable.oir('raton', (x, y) => {
   if (capa.lider) { const p = capa.pantallas.find((d) => x >= d.x && x < d.x + d.width && y >= d.y - 80 && y < d.y + d.height + 80); if (p) ctl.limites = { x: p.x, y: p.y, w: p.width, h: p.height }; ctl.mover(x, y); atrapa(); }
   const mx = x - capa.limites.x, my = y - capa.limites.y;
   lMarca.style.visibility = A?.marca !== 'ninguna' ? 'visible' : 'hidden';
-  lMarca.style.transform = `translate(${mx - 24}px,${my - 24}px)`;
+  lMarca.style.transform = `translate(${mx}px,${my}px)`;
 });
 jable.oir('entrada', (tipo, dato) => {
   tMov = performance.now(); despierta();
@@ -61,7 +66,7 @@ let atrapado = 0, repinta = false;
 function atrapa() { if (!capa?.lider) return; const n = !A?.activa ? 0 : ctl.enMano ? 2 : ctl.atrapa ? 1 : 0; if (n !== atrapado) { atrapado = n; jable.atrapar(n); } }
 
 function pintar(d) {
-  if (!A || !capa) return;
+  if (!A || !capa) return; visto = d;
   const e = A.tamano, x = d.x - capa.limites.x, y = d.y - capa.limites.y, L = capa.limites;
   if (x < -MEDIO * e || y < -ABAJO * e || x > L.width + MEDIO * e || y > L.height + ARRIBA * e) { lienzo.style.visibility = 'hidden'; return; }
   const k = devicePixelRatio * e;

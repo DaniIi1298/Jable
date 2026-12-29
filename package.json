@@ -1,7 +1,7 @@
 {
   "name": "jable",
   "productName": "Jable",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A desktop pet that follows your mouse / Una mascota de escritorio que sigue al ratón",
   "main": "src/main/main.js",
   "author": "DaniIi1298",
